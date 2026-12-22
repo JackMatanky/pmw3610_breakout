@@ -6,7 +6,7 @@ Hirose drawing references below are pages of `lib/hirose_fh34/datasheet.pdf` ("p
 
 ## Pin table (Task-3.1)
 
-Directions are from the pod's point of view. Connector pin n is the contact with the same number on the Hirose drawing (Contact No. 1: p.6 and p.8). Footprint: pin 1 is the +X pad (`docs/../lib/hirose_fh34/HRS_FH34SRJ-8S-0.5SH_50_.kicad_mod`).
+Directions are from the pod's point of view. Connector pin n is the contact with the same number on the Hirose drawing (Contact No. 1: p.6 and p.8). Footprint: pin 1 is the +X pad (`lib/hirose_fh34/HRS_FH34SRJ-8S-0.5SH_50_.kicad_mod`).
 
 | Pin | Signal | Dir | Pod net | Level / notes |
 |---|---|---|---|---|
@@ -49,12 +49,12 @@ All values are the recommended FPC/FFC for FH34SRJ from Hirose p.8 (drawing "Rec
 
 | Item | Value | Hirose reference |
 |---|---|---|
-| Thickness | **0.3 mm** +/- 0.03 (including stiffener, gold-plated contacts) | p.8; text on p.3 and p.4 ("t=0.3 +/- 0.03 Gold Plated") |
+| Thickness | **0.3 mm** +/- 0.03 (including stiffener, gold-plated contacts) | p.8 (film 0.3 +/- 0.03); p.4 ("t=0.3 +/- 0.03 Gold Plated") |
 | Pitch | **0.5 mm**, conductor 0.3 +/- 0.03 | p.8 |
 | Ways | 8 | p.9 row FH34SRJ-8S |
 | Conductor span B | 3.5 mm (pin 1 centre to pin 8 centre) | p.9 |
 | FFC width G | 4.5 +/- 0.05 mm | p.9 |
-| Contact side | **Either face.** The connector has both top and bottom contacts (back-flip actuator). The drawing shows Contact No. 1 at the right end for a top contact and at the left end for a bottom contact | p.2, p.8 |
+| Contact side | **Either face.** The connector has both top and bottom contacts (back-flip actuator). The drawing shows Contact No. 1 at the right end for a top contact and at the left end for a bottom contact | p.2 (top and bottom contact design), p.8 |
 | Exposed (uncovered) contact length | **1.5 +/- 0.3 mm** | p.8 |
 | Stiffener (reinforcing film) length | **2.5 +/- 0.3 mm** from the tip; film thickness not given | p.8 |
 | Minimum exposed tail P | 0.5 mm min (dimension P on the stiffener side) | p.8 note |
