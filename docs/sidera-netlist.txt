@@ -1,0 +1,38 @@
+# SideraKB pmw3610-pcb netlist (reference)
+# Source: https://github.com/siderakb/pmw3610-pcb commit 02658835a74cb683d0237ab21a1538de79452a9e (CERN-OHL-P-2.0)
+# Exported 2026-12-23 with: kicad-cli sch export netlist --format kicadsexpr pmw3610_pcb.kicad_sch (10.0.9)
+# Format: NET | REF.PIN(pinfunction) ...  (sorted by net name)
+
++1V8 | C1.1 C2.1 C9.1 JP1.3(B_3) TP3.1(1_1) U1.14(VDD_14) U2.5(OUT_5)
+GND | C1.2 C10.2 C2.2 C3.2 C5.2 C6.2 C7.2 C8.2 C9.2 J1.2(Pin_2_2) J2.1(Pin_1_1) TP1.1(1_1) U1.11(GND_11) U2.2(GND_2)
+MOTION | J1.6(Pin_6_6) J2.7(Pin_7_7) U1.8(MOTION_8)
+nCS | J1.5(Pin_5_5) J2.3(Pin_3_3) U1.5(NCS_5)
+Net-(J2-Pin_8) | J2.8(Pin_8_8) JP2.2(B_2)
+Net-(U1--VCSEL) | U1.15(XYLASER_15) U1.16(-VCSEL_16)
+Net-(U1-+VCSEL) | C5.1 U1.1(+VCSEL_1) U1.10(PASS_T_10)
+Net-(U1-CN) | C4.2 U1.13(CN_13)
+Net-(U1-CP) | C4.1 U1.12(CP_12)
+Net-(U1-VCP) | C6.1 C7.1 U1.9(VCP_9)
+Net-(U2-NC) | C10.1 U2.4(NC_4)
+nRESET | J1.7(Pin_7_7) JP2.1(A_1) R1.2 U1.7(NRESET_7)
+SCLK | J1.4(Pin_4_4) J2.6(Pin_6_6) U1.3(SCLK_3)
+SDIO | J1.3(Pin_3_3) J2.5(Pin_5_5) U1.2(SDIO_2)
+unconnected-(J2-MountPin-PadMP) | J2.MP(MountPin_MP)
+unconnected-(J2-Pin_4-Pad4) | J2.4(Pin_4_4)
+unconnected-(U1-NC-Pad4) | U1.4(NC_4)
+VDDIO | C3.1 JP1.2(C_2) R1.1 U1.6(VDDIO_6)
+VIN | C8.1 J1.1(Pin_1_1) J2.2(Pin_2_2) JP1.1(A_1) TP2.1(1_1) U2.1(IN_1) U2.3(EN_3)
+
+# BOM (kicad-cli sch export bom, grouped by Value+Footprint)
+"Reference","Value","Footprint","QUANTITY","DNP"
+"C1","3.3uF/16V","Capacitor_SMD:C_0805_2012Metric","1",""
+"C2-C4","100nF","Capacitor_SMD:C_0603_1608Metric","3",""
+"C5,C7","10nF","Capacitor_SMD:C_0603_1608Metric","2",""
+"C6","10uF","Capacitor_SMD:C_0805_2012Metric","1",""
+"C8,C9","1uF","Capacitor_SMD:C_0603_1608Metric","2",""
+"C10","22nF","Capacitor_SMD:C_0603_1608Metric","1","DNP"
+"J1","Conn_PinHeader","Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical","1",""
+"J2","Conn_FPC","pmw3610_pcb:FPC_8P_0.5mm_AFC01-S08FCA-00","1",""
+"R1","10k","Resistor_SMD:R_0603_1608Metric","1",""
+"U1","PMW3610","pmw3610_pcb:PMW3610DM-SUDU 16Pin","1",""
+"U2","TLV74318PDBVR","Package_TO_SOT_SMD:SOT-23-5_HandSoldering","1",""
