@@ -1,0 +1,6 @@
+{
+  "meta": { "filename": "pod.kicad_pro", "version": 3 },
+  "board": { "design_settings": { "rules": {}, "defaults": {} } },
+  "libraries": { "pinned_footprint_libs": [], "pinned_symbol_libs": [] },
+  "sheets": [["a1b2c3d4-0000-4000-8000-000000000001", "Root"]]
+}
