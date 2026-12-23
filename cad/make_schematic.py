@@ -192,11 +192,13 @@ CAPS = {
 out_inst = []
 for blk in instances:
     ref = re.search(r'\(property "Reference" "([^"]+)"', blk).group(1)
-    if ref.startswith("H"):
-        continue
+    if ref.startswith("H") or ref in ("J1", "JP1", "C10") or ref.startswith("TP"):
+        continue  # removed by the Task-6.4 decision (mounting holes, header, VDDIO jumper, C10, test points)
     # keep only the pod project instance
     blk = re.sub(r'\n\t\t\t\(project "pmw3360_pcb_ffc"[\s\S]*?\n\t\t\t\)(?=\n\t\t\)\n\t\))', "", blk)
     blk = blk.replace('(project "pmw3610_pcb"', '(project "pod"')
+    if '(property "Value" "VDDIO"' in blk:
+        blk = blk.replace('(property "Value" "VDDIO"', '(property "Value" "VIN"')  # VDDIO fixed to VIN (JP1 removed)
     if ref == "J2":
         blk = blk.replace('(lib_id "Connector_Generic_MountingPin:Conn_01x08_MountingPin")', f'(lib_id "{name}:{name}")')
         blk = blk.replace("\t\t(unit 1)\n", "\t\t(mirror y)\n\t\t(unit 1)\n", 1)
@@ -229,12 +231,12 @@ def power_inst(lib, ref, val, x, y, rot, k):
             f'\t\t(pin "1"\n\t\t\t(uuid "5a1e0005-0000-4000-8000-0000000000e{k}")\n\t\t)\n'
             f'\t\t(instances\n\t\t\t(project "pod"\n\t\t\t\t(path "/0a24e726-7b2f-42a2-8e64-ccc5f26dfd32"\n\t\t\t\t\t(reference "{ref}")\n\t\t\t\t\t(unit 1)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)')
 
-extra = [wire((254.0, 83.82), (254.0, 86.36), 0), wire((251.46, 83.82), (251.46, 86.36), 1),
+nc = '(no_connect\n\t\t(at 64.77 148.59)\n\t\t(uuid "5a1e0006-0000-4000-8000-0000000000f0")\n\t)'
+extra = [nc, wire((254.0, 83.82), (254.0, 86.36), 0), wire((251.46, 83.82), (251.46, 86.36), 1),
          wire((251.46, 86.36), (252.73, 86.36), 2), wire((252.73, 86.36), (254.0, 86.36), 3), wire((254.0, 86.36), (256.54, 86.36), 4),
          power_inst("power:GND", "#PWR040", "GND", 252.73, 86.36, 0, 0),
          power_inst("power:PWR_FLAG", "#FLG01", "PWR_FLAG", 256.54, 86.36, 270, 1)]
 # VDDIO flag at #PWR012 (101.6, 45.72) and VIN flag at #PWR014 (190.5, 59.69) of the source schematic
-extra.append(power_inst("power:PWR_FLAG", "#FLG02", "PWR_FLAG", 101.6, 45.72, 90, 2))
 extra.append(power_inst("power:PWR_FLAG", "#FLG03", "PWR_FLAG", 190.5, 59.69, 90, 3))
 
 head_txt = "\n\t".join(head)
