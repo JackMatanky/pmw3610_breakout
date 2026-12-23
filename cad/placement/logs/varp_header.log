@@ -1,0 +1,43 @@
+P_header web + 0.0 feature rect delta 0.0 valid
+P_header start 368.18
+  step 0.5 rect 0 edge 2: 361.78
+  step 0.5 rect 2 edge 0: 360.91
+  step 0.5 rect 3 edge 0: 352.46
+  step 0.5 rect 3 edge 1: 351.24
+  step 0.5 rect 3 edge 3: 348.64
+  step 0.5 rect 4 edge 0: 346.19
+  step 0.5 rect 4 edge 1: 344.64
+  step 0.5 rect 1 edge 0: 344.49
+  step 0.5 rect 1 edge 2: 344.24
+  step 0.5 rect 2 edge 0: 343.12
+  step 0.5 rect 3 edge 1: 341.99
+  step 0.5 rect 4 edge 0: 341.84
+  step 0.5 rect 4 edge 1: 340.04
+  step 0.5 rect 4 edge 3: 339.79
+  step 0.5 rect 1 edge 2: 339.04
+  step 0.5 rect 3 edge 1: 337.76
+  step 0.5 rect 4 edge 0: 337.61
+  step 0.5 rect 4 edge 1: 335.72
+  step 0.5 rect 3 edge 1: 334.29
+  step 0.5 rect 4 edge 0: 334.14
+  step 0.5 rect 4 edge 1: 332.39
+  step 0.5 rect 3 edge 1: 330.81
+  step 0.5 rect 4 edge 0: 330.66
+  step 0.5 rect 4 edge 1: 329.07
+  step 0.25 rect 0 edge 2: 325.87
+  step 0.25 rect 1 edge 0: 325.29
+  step 0.25 rect 2 edge 0: 324.73
+  step 0.25 rect 3 edge 0: 320.03
+  step 0.25 rect 3 edge 3: 318.6
+  step 0.25 rect 4 edge 3: 318.35
+  step 0.1 rect 0 edge 2: 317.07
+  step 0.1 rect 1 edge 0: 316.84
+  step 0.1 rect 2 edge 0: 316.59
+  step 0.1 rect 3 edge 0: 314.74
+  step 0.1 rect 3 edge 1: 314.17
+  step 0.1 rect 3 edge 3: 313.6
+  step 0.1 rect 4 edge 3: 313.5
+  step 0.1 rect 0 edge 2: 312.22
+  step 0.1 rect 1 edge 0: 311.98
+  step 0.1 rect 3 edge 3: 311.41
+P_header final 311.41

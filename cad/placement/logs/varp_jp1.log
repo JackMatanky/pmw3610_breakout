@@ -1,0 +1,20 @@
+P_jp1 web + 0.0 feature rect delta 0.0 valid
+P_jp1 start 256.46
+  step 0.5 rect 0 edge 2: 250.06
+  step 0.5 rect 2 edge 0: 247.23
+  step 0.5 rect 3 edge 0: 245.53
+  step 0.5 rect 3 edge 2: 245.23
+  step 0.5 rect 3 edge 3: 244.51
+  step 0.5 rect 3 edge 2: 244.21
+  step 0.5 rect 3 edge 2: 243.91
+  step 0.25 rect 0 edge 2: 240.71
+  step 0.25 rect 3 edge 0: 239.98
+  step 0.25 rect 3 edge 1: 238.97
+  step 0.25 rect 3 edge 3: 238.67
+  step 0.1 rect 0 edge 0: 237.39
+  step 0.1 rect 0 edge 2: 236.11
+  step 0.1 rect 3 edge 0: 235.87
+  step 0.1 rect 3 edge 1: 235.47
+  step 0.1 rect 0 edge 2: 234.19
+  step 0.1 rect 3 edge 1: 233.8
+P_jp1 final 233.8

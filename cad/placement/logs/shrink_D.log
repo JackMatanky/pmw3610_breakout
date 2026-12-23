@@ -1,0 +1,25 @@
+D start 310.42
+  step 0.5 rect 0 edge 0: 304.52
+  step 0.5 rect 1 edge 0: 301.57
+  step 0.5 rect 1 edge 2: 299.12
+  step 0.5 rect 2 edge 0: 296.92
+  step 0.5 rect 2 edge 2: 295.22
+  step 0.5 rect 3 edge 0: 294.92
+  step 0.5 rect 3 edge 1: 292.8
+  step 0.5 rect 3 edge 3: 290.42
+  step 0.5 rect 0 edge 2: 290.17
+  step 0.5 rect 3 edge 1: 287.8
+  step 0.5 rect 3 edge 1: 285.42
+  step 0.25 rect 2 edge 3: 281.2
+  step 0.25 rect 3 edge 1: 280.01
+  step 0.25 rect 3 edge 2: 276.97
+  step 0.25 rect 3 edge 3: 275.85
+  step 0.1 rect 0 edge 1: 275.04
+  step 0.1 rect 1 edge 0: 274.54
+  step 0.1 rect 2 edge 0: 274.23
+  step 0.1 rect 2 edge 2: 273.91
+  step 0.1 rect 2 edge 3: 272.24
+  step 0.1 rect 3 edge 2: 271.05
+  step 0.1 rect 3 edge 2: 269.86
+  attempt 0: fails=0 failures=[]
+D final 269.86 valid True

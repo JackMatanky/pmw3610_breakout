@@ -1,0 +1,10 @@
+A_c10 feature rect delta 0.0 valid
+A_c10 start 258.55
+  step 0.5 rect 3 edge 1: 256.72
+  step 0.5 rect 3 edge 1: 254.9
+  step 0.25 rect 3 edge 0: 254.89
+  step 0.25 rect 3 edge 2: 254.36
+  step 0.25 rect 3 edge 3: 253.51
+  step 0.1 rect 3 edge 1: 253.17
+  step 0.1 rect 3 edge 3: 252.83
+A_c10 final 252.83

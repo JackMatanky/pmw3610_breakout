@@ -1,0 +1,388 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-23T03:08:04",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "key": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "key": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "key": "silk_edge_clearance"
+        },
+        {
+            "description": "Text height out of range",
+            "key": "text_height"
+        },
+        {
+            "description": "Text thickness out of range",
+            "key": "text_thickness"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        },
+        {
+            "description": "Footprint not found in libraries",
+            "key": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint doesn't match copy in library",
+            "key": "lib_footprint_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [],
+    "source": "A.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0961 mm)",
+            "items": [
+                {
+                    "description": "Via [SDIO] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 3.8,
+                        "y": -5.55
+                    },
+                    "uuid": "4e4b6524-9ed8-4762-b91a-38832b055c56"
+                },
+                {
+                    "description": "PTH pad 2 [SDIO] of U1",
+                    "pos": {
+                        "x": 4.388,
+                        "y": -5.35
+                    },
+                    "uuid": "e0052222-7b52-43c8-a4d1-cedf620e8ad1"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0958 mm)",
+            "items": [
+                {
+                    "description": "Via [nRESET] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -4.8,
+                        "y": -5.9
+                    },
+                    "uuid": "2e253eb7-99a9-4c38-a4b7-7f484564a021"
+                },
+                {
+                    "description": "PTH pad 7 [nRESET] of U1",
+                    "pos": {
+                        "x": -4.512,
+                        "y": -5.35
+                    },
+                    "uuid": "e36d6f81-6fb8-4fe6-be0d-3f6ee57b01e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0868 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 6 [VIN] of U1",
+                    "pos": {
+                        "x": -2.732,
+                        "y": -5.35
+                    },
+                    "uuid": "91e4c119-c872-46b7-8604-7c16545b983b"
+                },
+                {
+                    "description": "Via [VIN] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -3.0,
+                        "y": -5.9
+                    },
+                    "uuid": "9fbac421-a6f4-42ae-acff-222a5416e116"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0000 mm)",
+            "items": [
+                {
+                    "description": "Via [VCSEL] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -2.25,
+                        "y": 7.85
+                    },
+                    "uuid": "593c4733-8666-4814-9476-592267579e5e"
+                },
+                {
+                    "description": "Via [VCSEL] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -2.5,
+                        "y": 8.0
+                    },
+                    "uuid": "d82ad83c-7a25-4606-98fe-de3f4ef889e6"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0961 mm)",
+            "items": [
+                {
+                    "description": "Via [SDIO] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": 3.8,
+                        "y": -5.55
+                    },
+                    "uuid": "4e4b6524-9ed8-4762-b91a-38832b055c56"
+                },
+                {
+                    "description": "PTH pad 2 [SDIO] of U1",
+                    "pos": {
+                        "x": 4.388,
+                        "y": -5.35
+                    },
+                    "uuid": "e0052222-7b52-43c8-a4d1-cedf620e8ad1"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0868 mm)",
+            "items": [
+                {
+                    "description": "PTH pad 6 [VIN] of U1",
+                    "pos": {
+                        "x": -2.732,
+                        "y": -5.35
+                    },
+                    "uuid": "91e4c119-c872-46b7-8604-7c16545b983b"
+                },
+                {
+                    "description": "Via [VIN] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -3.0,
+                        "y": -5.9
+                    },
+                    "uuid": "9fbac421-a6f4-42ae-acff-222a5416e116"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Drilled hole too close to other hole (board setup constraints min 0.2500 mm; actual 0.0958 mm)",
+            "items": [
+                {
+                    "description": "Via [nRESET] on F.Cu - B.Cu",
+                    "pos": {
+                        "x": -4.8,
+                        "y": -5.9
+                    },
+                    "uuid": "2e253eb7-99a9-4c38-a4b7-7f484564a021"
+                },
+                {
+                    "description": "PTH pad 7 [nRESET] of U1",
+                    "pos": {
+                        "x": -4.512,
+                        "y": -5.35
+                    },
+                    "uuid": "e36d6f81-6fb8-4fe6-be0d-3f6ee57b01e9"
+                }
+            ],
+            "severity": "warning",
+            "type": "hole_to_hole"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 8 [nRESET] of J2 on F.Cu",
+                    "pos": {
+                        "x": -3.75,
+                        "y": -11.05
+                    },
+                    "uuid": "8b513073-85c6-4720-85bc-7097f6713ccc"
+                },
+                {
+                    "description": "Pad 7 [MOTION] of J2 on F.Cu",
+                    "pos": {
+                        "x": -3.25,
+                        "y": -11.05
+                    },
+                    "uuid": "50b276a4-b42b-49ad-8df0-509d06aeb08d"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 1 [GND] of J2 on F.Cu",
+                    "pos": {
+                        "x": -0.25,
+                        "y": -11.05
+                    },
+                    "uuid": "1e54c9ed-43f6-4415-a5d4-880945d26e7d"
+                },
+                {
+                    "description": "Pad 2 [VIN] of J2 on F.Cu",
+                    "pos": {
+                        "x": -0.75,
+                        "y": -11.05
+                    },
+                    "uuid": "1c69e995-56de-4652-b036-588db699eb22"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 2 [VIN] of J2 on F.Cu",
+                    "pos": {
+                        "x": -0.75,
+                        "y": -11.05
+                    },
+                    "uuid": "1c69e995-56de-4652-b036-588db699eb22"
+                },
+                {
+                    "description": "Pad 3 [nCS] of J2 on F.Cu",
+                    "pos": {
+                        "x": -1.25,
+                        "y": -11.05
+                    },
+                    "uuid": "c721e186-c891-4f5b-8d03-286b5ed35e55"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 3 [nCS] of J2 on F.Cu",
+                    "pos": {
+                        "x": -1.25,
+                        "y": -11.05
+                    },
+                    "uuid": "c721e186-c891-4f5b-8d03-286b5ed35e55"
+                },
+                {
+                    "description": "Pad 4 [<no net>] of J2 on F.Cu",
+                    "pos": {
+                        "x": -1.75,
+                        "y": -11.05
+                    },
+                    "uuid": "4b541847-1b9c-400e-ae68-8d2f17bd184a"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 4 [<no net>] of J2 on F.Cu",
+                    "pos": {
+                        "x": -1.75,
+                        "y": -11.05
+                    },
+                    "uuid": "4b541847-1b9c-400e-ae68-8d2f17bd184a"
+                },
+                {
+                    "description": "Pad 5 [SDIO] of J2 on F.Cu",
+                    "pos": {
+                        "x": -2.25,
+                        "y": -11.05
+                    },
+                    "uuid": "815f98f4-2f47-4a3b-acc9-c0c35da60584"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 5 [SDIO] of J2 on F.Cu",
+                    "pos": {
+                        "x": -2.25,
+                        "y": -11.05
+                    },
+                    "uuid": "815f98f4-2f47-4a3b-acc9-c0c35da60584"
+                },
+                {
+                    "description": "Pad 6 [SCLK] of J2 on F.Cu",
+                    "pos": {
+                        "x": -2.75,
+                        "y": -11.05
+                    },
+                    "uuid": "84e9ea72-e89e-4341-beb3-536afda356ba"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        },
+        {
+            "description": "Front solder mask aperture bridges items with different nets",
+            "items": [
+                {
+                    "description": "Pad 6 [SCLK] of J2 on F.Cu",
+                    "pos": {
+                        "x": -2.75,
+                        "y": -11.05
+                    },
+                    "uuid": "84e9ea72-e89e-4341-beb3-536afda356ba"
+                },
+                {
+                    "description": "Pad 7 [MOTION] of J2 on F.Cu",
+                    "pos": {
+                        "x": -3.25,
+                        "y": -11.05
+                    },
+                    "uuid": "50b276a4-b42b-49ad-8df0-509d06aeb08d"
+                }
+            ],
+            "severity": "warning",
+            "type": "solder_mask_bridge"
+        }
+    ]
+}

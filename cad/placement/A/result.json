@@ -1,0 +1,98 @@
+{
+ "name": "A",
+ "margin": 0.8,
+ "rects": [
+  [
+   -9.012,
+   -6.9,
+   9.948,
+   5.9
+  ],
+  [
+   -8.93,
+   -11.8,
+   1.3,
+   -6.9
+  ],
+  [
+   -9.4,
+   5.9,
+   8.35,
+   11.55
+  ]
+ ],
+ "features": [],
+ "parts": 13,
+ "area_mm2": 247.22,
+ "outline_mm2": 393.07,
+ "slot_mm2": 145.86,
+ "bbox": [
+  19.35,
+  23.35
+ ],
+ "route_fail": 0,
+ "attempts": 1,
+ "routed": {
+  "CP": [
+   1,
+   1
+  ],
+  "CN": [
+   1,
+   1
+  ],
+  "VCP": [
+   2,
+   2
+  ],
+  "nCS": [
+   1,
+   1
+  ],
+  "SDIO": [
+   1,
+   1
+  ],
+  "SCLK": [
+   1,
+   1
+  ],
+  "MOTION": [
+   1,
+   1
+  ],
+  "nRESET": [
+   2,
+   2
+  ],
+  "VCSEL_N": [
+   1,
+   1
+  ],
+  "+1V8": [
+   4,
+   4
+  ],
+  "VIN": [
+   6,
+   6
+  ],
+  "VCSEL": [
+   2,
+   2
+  ],
+  "GND": [
+   12,
+   12
+  ]
+ },
+ "tracks": 278,
+ "vias": 28,
+ "drc": {
+  "hole_to_hole:warning": 7,
+  "solder_mask_bridge:warning": 7
+ },
+ "unconnected": 0,
+ "issues": [],
+ "drc_errors": 0
+}

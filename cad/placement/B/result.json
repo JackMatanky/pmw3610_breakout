@@ -1,0 +1,93 @@
+{
+ "name": "B",
+ "margin": 0.15,
+ "rects": [
+  [
+   -9.512,
+   -8.8,
+   10.448,
+   8.8
+  ],
+  [
+   9.448,
+   -11.4,
+   14.7,
+   8.8
+  ]
+ ],
+ "features": [],
+ "parts": 13,
+ "area_mm2": 293.71,
+ "outline_mm2": 439.57,
+ "slot_mm2": 145.86,
+ "bbox": [
+  24.2,
+  20.2
+ ],
+ "route_fail": 14,
+ "attempts": 3,
+ "routed": {
+  "VCSEL": [
+   2,
+   2
+  ],
+  "nCS": [
+   1,
+   1
+  ],
+  "SDIO": [
+   0,
+   1
+  ],
+  "SCLK": [
+   0,
+   1
+  ],
+  "+1V8": [
+   4,
+   4
+  ],
+  "nRESET": [
+   1,
+   2
+  ],
+  "VIN": [
+   6,
+   6
+  ],
+  "CP": [
+   1,
+   1
+  ],
+  "CN": [
+   1,
+   1
+  ],
+  "VCP": [
+   1,
+   2
+  ],
+  "MOTION": [
+   0,
+   1
+  ],
+  "VCSEL_N": [
+   1,
+   1
+  ],
+  "GND": [
+   3,
+   12
+  ]
+ },
+ "tracks": 374,
+ "vias": 16,
+ "drc": {
+  "clearance:error": 1,
+  "hole_to_hole:warning": 10,
+  "solder_mask_bridge:warning": 7
+ },
+ "unconnected": 14,
+ "issues": [],
+ "drc_errors": 1
+}

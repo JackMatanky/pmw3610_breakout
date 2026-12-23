@@ -1,0 +1,8 @@
+A_jp1_placement web + 0.0 feature rect delta 0.0 valid
+A_jp1_placement start 256.46
+  step 0.5 rect 0 edge 2: 250.06
+  step 0.5 rect 2 edge 0: 247.23
+  step 0.5 rect 3 edge 0: 245.53
+  step 0.5 rect 3 edge 2: 245.23
+  step 0.5 rect 3 edge 3: 244.51
+  step 0.5 rect 3 edge 2: 244.21

@@ -1,0 +1,12 @@
+A_header_placement web + 0.0 feature rect delta 0.0 valid
+A_header_placement start 368.18
+  step 0.5 rect 0 edge 2: 361.78
+  step 0.5 rect 2 edge 0: 360.91
+  step 0.5 rect 3 edge 0: 352.46
+  step 0.5 rect 3 edge 1: 351.24
+  step 0.5 rect 3 edge 3: 348.64
+  step 0.5 rect 4 edge 0: 346.19
+  step 0.5 rect 4 edge 1: 344.64
+  step 0.5 rect 1 edge 0: 344.49
+  step 0.5 rect 1 edge 2: 344.24
+  step 0.5 rect 2 edge 0: 343.12
