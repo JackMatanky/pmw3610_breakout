@@ -1,0 +1,72 @@
+{
+ "board_bbox": [
+  -9.425,
+  9.925,
+  -11.525,
+  11.925
+ ],
+ "board_thickness_dielectric": 1.53,
+ "ref_slot": [
+  [
+   -8.012,
+   8.948,
+   -4.3,
+   4.3
+  ]
+ ],
+ "board_slot": [
+  [
+   -8.012,
+   8.948,
+   -4.3,
+   4.3
+  ]
+ ],
+ "slot_max_diff_mm": 0.0,
+ "ref_pin_holes": 16,
+ "board_pin_holes": 16,
+ "pin_hole_max_pos_diff_mm": 0.0,
+ "board_holes_other_than_pins": 0,
+ "sensor_lens_mm3": 0,
+ "lens_board_mm3": 0,
+ "sensor_board_mm3": 0,
+ "connector_bbox": [
+  -5.0,
+  1.0,
+  7.9,
+  11.7,
+  -0.0,
+  1.0
+ ],
+ "connector_board_mm3": 0,
+ "connector_sensor_mm3": 0,
+ "connector_lens_mm3": 0,
+ "connector_to_sensor_min_gap_mm": 2.45,
+ "passive_box_interference": {},
+ "passive_min_gap_to_sensor_mm": 1.151,
+ "passive_min_gap_to_lens_mm": 2.745,
+ "ffc_vs_board_mm3": 0,
+ "ffc_vs_sensor_mm3": 0,
+ "ffc_vs_lens_mm3": 0,
+ "keepout_vs_board_mm3": 0.975375,
+ "keepout_vs_all_parts_mm3": 0,
+ "mouth_y_cad": 11.7,
+ "actuator_swing": {
+  "to_100deg": {
+   "overlap_mm3": {
+    "sensor": 0.0,
+    "lens": 0.0,
+    "board": 0.0
+   },
+   "min_gap_to_sensor_mm": 1.931
+  },
+  "to_180deg": {
+   "overlap_mm3": {
+    "sensor": 0.857417,
+    "lens": 0.0,
+    "board": 0.0
+   },
+   "min_gap_to_sensor_mm": 0.0
+  }
+ }
+}
