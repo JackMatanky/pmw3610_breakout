@@ -24,8 +24,8 @@ Directions are from the pod's point of view. Connector pin n is the contact with
 ### Supply
 
 - **VIN: 3.0 to 3.3 V, nominal 3.3 V, when VDDIO is tied to VIN** (SideraKB JP1 on the VIN side, or the fixed link that replaces it). The limit is the sensor: VDDIO is 1.7 to 3.3 V recommended, 3.4 V absolute maximum (PMW3610 datasheet, operating and absolute-maximum tables). This is the pod's default: it matches the XIAO's 3.3 V I/O.
-- The pod's regulator (TLV74318, 1.8 V) makes VDD from VIN. Its own input range (about 1.4 to 5.5 V in the TI datasheet, from memory; check in Task-5.3) is wider than the 3.3 V limit, so VDDIO sets the limit.
-- If the 1.8 V VDDIO option is kept (JP1 on the +1V8 side), VIN may be 2.3 to 5.5 V but every host signal must then be 1.8 V. Task-6.4 decides whether JP1 stays; the 3.3 V default is the supported case.
+- The pod's regulator (TLV74318, 1.8 V) makes VDD from VIN. Its own input range (1.4 to 5.5 V, TI TLV743P datasheet, checked in Task-5.3, `docs/circuit-spec.md`) is wider than the 3.3 V limit, so VDDIO sets the limit.
+- **Final decision (Task-6.4):** the VDDIO selector JP1 was removed and VDDIO is fixed to VIN. The 1.8 V VDDIO option does not exist on this pod; VIN is 3.0 to 3.3 V and every host signal is 3.3 V logic.
 - Supply noise: 150 mVp-p max, 10 kHz to 50 MHz (PMW3610 datasheet). Rise time 1 ms or longer, 0 to VDD.
 
 ### Logic levels (VDDIO = 3.3 V)
@@ -78,5 +78,4 @@ The pod connector and the host connector are the same Hirose part, so the same c
 ## Open items
 
 - Host-side pin order and connector orientation: not verified here (see pin-order rule).
-- TLV74318 input range quoted from memory; confirm in Task-5.3.
-- Whether the pod keeps JP1/JP2 is Task-6.4's decision; if both go, VDDIO is fixed to VIN and pin 8 either goes to nRESET directly or becomes NC.
+- Final jumper state (Task-6.4): JP1 removed (VDDIO fixed to VIN); JP2 kept, open by default, so pin 8 reaches the sensor reset only when JP2 is bridged.

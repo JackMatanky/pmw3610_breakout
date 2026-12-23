@@ -10,7 +10,7 @@
 
 ## Parts
 
-"Pod policy" applies the 0603 rule: no passive below 0603. C1 and C6 stay 0805 as bulk caps. C10 stays unpopulated. Header, jumpers, test points, and holes are only *provisionally* kept; Task-6.4 decides them by measured area.
+"Pod policy" applies the 0603 rule: no passive below 0603. C1 and C6 stay 0805 as bulk caps. C10 stays unpopulated. This table is the **SideraKB reference**. Task-6.4 then decided header, jumpers, test points and holes by measured area; the final state is in the "Pod package / policy" column below and in `docs/placement-study.md` 6.4: J1, JP1, TP1 to TP3, C10 and H1 to H4 removed, JP2 kept.
 
 | Ref | Value | Source package | Pod package / policy | Nets (pin: net) | Function |
 |---|---|---|---|---|---|
@@ -25,15 +25,15 @@
 | C7 | 10 nF | 0603 | 0603 | 1: Net-(U1-VCP); 2: GND | Charge-pump output HF bypass (VCP) |
 | C8 | 1 uF | 0603 | 0603 | 1: VIN; 2: GND | U2 input bypass |
 | C9 | 1 uF | 0603 | 0603 | 1: +1V8; 2: GND | 1.8 V rail bypass near U1 VDD |
-| C10 | 22 nF | 0603 | **0603, DNP / unpopulated** (footprint only if regulator substitution matters) | 1: Net-(U2-NC) (U2 pin 4); 2: GND | Noise-reduction cap for pin-4 variants of other regulators; pin 4 is NC on TLV74318 |
+| C10 | 22 nF | 0603 | **removed** (Task-6.4; it was 0603, DNP) | 1: Net-(U2-NC) (U2 pin 4); 2: GND | Noise-reduction cap for pin-4 variants of other regulators; pin 4 is NC on TLV74318 |
 | R1 | 10 k | 0603 | 0603 | 1: VDDIO; 2: nRESET | External pull-up on reset (sensor also has an internal pull-up) |
-| J1 | Conn_PinHeader 1x07 | 2.54 mm vertical header | provisional; removal decided in Task-6.4 | 1: VIN; 2: GND; 3: SDIO; 4: SCLK; 5: nCS; 6: MOTION; 7: nRESET | Alternate connection |
+| J1 | Conn_PinHeader 1x07 | 2.54 mm vertical header | **removed** (Task-6.4) | 1: VIN; 2: GND; 3: SDIO; 4: SCLK; 5: nCS; 6: MOTION; 7: nRESET | Alternate connection |
 | J2 | Conn_FPC, AFC01-S08FCA-00 | 8-pin 0.5 mm FFC | **replaced by Hirose FH34SRJ-8S-0.5SH** (`lib/hirose_fh34`) | 1: GND; 2: VIN; 3: nCS; 4: unconnected; 5: SDIO; 6: SCLK; 7: MOTION; 8: Net-(J2-Pin_8) (to JP2); MP: unconnected | Main connection to host |
-| JP1 | SolderJumper_3_Open | 3-way, 1.3 mm pitch, rounded pad | provisional; Task-6.4 decides (fixed 3.3 V logic means fixed VIN-to-VDDIO link) | 1: VIN; 2: VDDIO (common); 3: +1V8 | **VDDIO selector**: VIN (3.3 V logic) or +1V8 (1.8 V logic) |
-| JP2 | FPC_RST (SolderJumper_2_Open) | 2-way, 1.3 mm pitch | provisional; Task-6.4 decides | 1: nRESET; 2: Net-(J2-Pin_8) | **Reset jumper**: links sensor nRESET to FFC pin 8 when closed (open by default) |
-| TP1 | TestPoint | pad D1.5 mm | provisional | 1: GND | Probe: ground |
-| TP2 | TestPoint | pad D1.5 mm | provisional | 1: VIN | Probe: VIN |
-| TP3 | TestPoint | pad D1.5 mm | provisional | 1: +1V8 | Probe: 1.8 V rail |
+| JP1 | SolderJumper_3_Open | 3-way, 1.3 mm pitch, rounded pad | **removed** (Task-6.4): VDDIO fixed to VIN (3.3 V logic) | 1: VIN; 2: VDDIO (common); 3: +1V8 | **VDDIO selector**: VIN (3.3 V logic) or +1V8 (1.8 V logic) |
+| JP2 | FPC_RST (SolderJumper_2_Open) | 2-way, 1.3 mm pitch | **kept** (Task-6.4), open by default | 1: nRESET; 2: Net-(J2-Pin_8) | **Reset jumper**: links sensor nRESET to FFC pin 8 when closed (open by default) |
+| TP1 | TestPoint | pad D1.5 mm | **removed** (Task-6.4) | 1: GND | Probe: ground |
+| TP2 | TestPoint | pad D1.5 mm | **removed** (Task-6.4) | 1: VIN | Probe: VIN |
+| TP3 | TestPoint | pad D1.5 mm | **removed** (Task-6.4) | 1: +1V8 | Probe: 1.8 V rail |
 | H1-H4 | MountingHole | M3 (3.2 mm) ISO14580 | **dropped**: not part of the circuit; the pod mounts by its own housing | none | Mechanical only (SideraKB board mounting) |
 
 Part numbers from the source schematic (JLCPCB / manufacturer): see the capacitor table below; R1 `0603WAF1002T5E` (C25804); U1 `PMW3610DM-SUDU` (C42442560); U2 `TLV74318PDBVR` (C485152); J2 `AFC01-S08FCA-00` (C262657).
@@ -65,7 +65,7 @@ The kicad-cli BOM (grouped by value+footprint) gives 11 lines: C1; C2-C4; C5,C7;
 
 ## 0603 policy and capacitor requirements (Task-2.3)
 
-Dielectric and rated voltage are decoded from the source manufacturer part number. Task-5.3 checks the effective capacitance at DC bias against the datasheets and adds the bias-curve source. Rail voltages: VIN 3.3 V nominal (range set in Task-3.1), +1V8 1.8 V, VDDIO 1.8 or 3.3 V, VCP is the charge-pump output (value not given in the datasheet text; Task-5.3 must resolve it).
+Dielectric and rated voltage are decoded from the source manufacturer part number. Task-5.3 (below) checked the effective capacitance at DC bias against the datasheets; the table here is the SideraKB source parts, and the pod parts are in the Task-5.3 table. Rail voltages: VIN 3.3 V nominal (range set in Task-3.1), +1V8 1.8 V, VDDIO 3.3 V (fixed to VIN after Task-6.4), VCP is the charge-pump output (value not given in the datasheet text; Task-5.3 used a 4.2 V upper-bound estimate, stated there).
 
 | Ref | Value | Package | Source MPN (JLCPCB) | Dielectric | Rated V | Policy |
 |---|---|---|---|---|---|---|
@@ -78,14 +78,14 @@ Dielectric and rated voltage are decoded from the source manufacturer part numbe
 | C7 | 10 nF | 0603 | 0603B103K500NT (C57112) | X7R | 50 V | 0603 ok |
 | C8 | 1 uF | 0603 | CL10A105KB8NNNC (C15849) | X5R | 50 V | 0603 ok |
 | C9 | 1 uF | 0603 | CL10A105KB8NNNC (C15849) | X5R | 50 V | 0603 ok |
-| C10 | 22 nF | 0603 | CL10B223KB8NNNC (C21122) | X7R | 50 V | 0603, DNP |
+| C10 | 22 nF | 0603 | CL10B223KB8NNNC (C21122) | X7R | 50 V | removed in Task-6.4 (was 0603, DNP) |
 
 Requirements carried into the pod: X5R or X7R only (no Y5V or Z5U); rated voltage at least 2x the working voltage, so at least 10 V on the 3.3 V and 1.8 V rails; every cap with a stated minimum capacitance in the datasheet must meet it after DC-bias derating. Decoding notes: Samsung `CL..A` = X5R, `CL..B` = X7R; voltage code `A` = 25 V, `B` = 50 V; Yageo `CC0603KRX7R9BB` = X7R, `9B` = 50 V. The dielectric of the Fenghua (`0603B103K500NT`) and Taiyo-style (`TCC0805X7R...`) parts follows their MPN text and should be confirmed on the manufacturer sheet in Task-5.3.
 
-## Known doubts for later tasks
+## Notes carried from the reference (status after release v0.1)
 
 - SideraKB J2 pin order (GND, VIN, nCS, NC, SDIO, SCLK, MOTION, nRESET) is the reference for Task-3.1. J1 pin order differs (VIN first).
-- J2 pin 8 only reaches the sensor reset when JP2 is closed. SideraKB ships it open.
+- J2 pin 8 only reaches the sensor reset when JP2 is closed. SideraKB ships it open; the pod keeps JP2 open by default (Task-6.4).
 - The datasheet text has no external capacitor values; the values above are SideraKB's, not independently confirmed by PixArt.
 
 ## Capacitor check at working bias (Task-5.3)
@@ -114,7 +114,7 @@ Source for every curve: Samsung Electro-Mechanics product page `https://product.
 | C7 | VCP HF (C11) | CL10B103KB8NNN (X7R, 50 V, 0603) | 10 nF | 4.2 V | +1.0 % | 10.1 nF | 9.1 nF | at least 5 nF, X7R | pass |
 | C8 | VIN input | CL10A105KB8NNNC (X5R, 50 V, 0603) | 1 uF | 3.3 V | -18.4 % | 0.82 uF | 0.73 uF | 0.1 uF to 1 uF | pass |
 | C9 | +1V8 output with C1 | CL10A105KB8NNNC (X5R, 50 V, 0603) | 1 uF | 2.1 V | -7.2 % | 0.93 uF | 0.84 uF | part of the 1 uF rail total | pass |
-| C10 | DNP (U2 pin 4) | CL10B223KB8NNNC (X7R, 50 V, 0603) | 22 nF | 0 V | n/a | n/a | n/a | not populated | n/a |
+| C10 | removed in Task-6.4 (was DNP, U2 pin 4) | CL10B223KB8NNNC (X7R, 50 V, 0603) | 22 nF | 0 V | n/a | n/a | n/a | not populated | n/a |
 
 Rail totals after tolerance: +1V8 = C1 + C2 + C9 = 2.96 + 0.09 + 0.84 = 3.89 uF, against the TI figure of 1 uF or larger and the PixArt Fig. 6 pair (100 nF plus 3.3 uF). VIN = C8 = 0.73 uF, inside the TI 0.1 to 1 uF input guidance.
 
