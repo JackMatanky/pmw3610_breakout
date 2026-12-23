@@ -116,6 +116,23 @@ Source for every curve: Samsung Electro-Mechanics product page `https://product.
 | C9 | +1V8 output with C1 | CL10A105KB8NNNC (X5R, 50 V, 0603) | 1 uF | 2.1 V | -7.2 % | 0.93 uF | 0.84 uF | part of the 1 uF rail total | pass |
 | C10 | removed in Task-6.4 (was DNP, U2 pin 4) | CL10B223KB8NNNC (X7R, 50 V, 0603) | 22 nF | 0 V | n/a | n/a | n/a | not populated | n/a |
 
+### Bias-curve source per part (Task-13)
+
+Each curve is saved offline in `lib/bias-curves/<part>.json` (Samsung product-page DCBias data, 25 C, 1 kHz, DeltaC % vs DC volts). Re-check with `python3 -I cad/extract_bias_curve.py --check <part> <volts>`; the values below were recomputed from the saved files.
+
+| Ref | Part (page key) | Source URL | Saved curve | Working V | dC from saved curve | Table value |
+|---|---|---|---|---|---|---|
+| C1 | CL21B335KPFNNN | https://product.samsungsem.com/mlcc/CL21B335KPFNNN.do | `lib/bias-curves/CL21B335KPFNNN.json` | 2.1 V | -0.24 % | -0.2 % |
+| C2, C4 | CL10B104KB8NNN | https://product.samsungsem.com/mlcc/CL10B104KB8NNN.do | `lib/bias-curves/CL10B104KB8NNN.json` | 2.1 V | +1.11 % | +1.1 % |
+| C3 | CL10B104KB8NNN | same | same | 3.3 V | +1.07 % | +1.1 % |
+| C5, C7 | CL10B103KB8NNN | https://product.samsungsem.com/mlcc/CL10B103KB8NNN.do | `lib/bias-curves/CL10B103KB8NNN.json` | 4.2 V | +0.98 % | +1.0 % |
+| C6 | CL21B106KOQNNN | https://product.samsungsem.com/mlcc/CL21B106KOQNNN.do | `lib/bias-curves/CL21B106KOQNNN.json` | 4.2 V | -40.24 % | -40.2 % |
+| C8 | CL10A105KB8NNN (ordered as `...NNNC`) | https://product.samsungsem.com/mlcc/CL10A105KB8NNN.do | `lib/bias-curves/CL10A105KB8NNN.json` | 3.3 V | -18.38 % | -18.4 % |
+| C9 | CL10A105KB8NNN | same | same | 2.1 V | -7.17 % | -7.2 % |
+| C10 | removed in Task-6.4 | - | - | - | - | - |
+
+The curves are the manufacturer's typical data, not a guarantee. C6 keeps 54 % of nominal at 4.2 V (5.38 uF after tolerance); the 50 % floor is my assumption, not PixArt's, and the 4.2 V VCP bound is an estimate. If the PMW3610 misbehaves, change C6 first (add a second 10 uF in parallel).
+
 Rail totals after tolerance: +1V8 = C1 + C2 + C9 = 2.96 + 0.09 + 0.84 = 3.89 uF, against the TI figure of 1 uF or larger and the PixArt Fig. 6 pair (100 nF plus 3.3 uF). VIN = C8 = 0.73 uF, inside the TI 0.1 to 1 uF input guidance.
 
 Notes:
