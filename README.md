@@ -16,4 +16,10 @@ This folder is its own git repo (nested inside the keyboard workspace).
 
 ## Status
 
-Skeleton only (Task-1). See the plan `2026-12-22-pmw3610-pod-pcb` for the remaining tasks.
+**v0.1** (2026-12-23): design complete on paper, not built. ERC and DRC are clean; Gerbers, BOM and assembly notes are in `fab/` and `docs/assembly.md`.
+Board: 2 layers, 1.6 mm, about 19.4 x 23.5 mm (248 mm2 polygon area excluding the sensor slot), all parts on the sensor side.
+Start with `docs/interface.md` (pins and cable), `docs/placement-study.md`, `docs/fit-report.md` and `docs/release-checklist.md` (differences from SideraKB and open items).
+
+Derived from SideraKB pmw3610-pcb (commit 02658835, CERN-OHL-P-2.0); keep that notice with any copy.
+
+Regenerate outputs: `kicad-cli pcb drc pod.kicad_pcb --refill-zones`, and the commands in `docs/assembly.md` (use `--check-zones` for Gerbers).

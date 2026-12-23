@@ -1,0 +1,23 @@
+pod nets: 17  reference nets: 19
+parts only in reference: ['C10', 'J1', 'JP1', 'TP1', 'TP2', 'TP3']
+parts only in pod: []
+
+DIFF  +1V8 -> +1V8: removed ['JP1.3', 'TP3.1']; added []
+DIFF  GND -> GND: removed ['C10.2', 'J1.2', 'TP1.1']; added ['J2.S1', 'J2.S2']
+DIFF  MOTION -> MOTION: removed ['J1.6']; added []
+SAME  Net-(J2-Pin_8) == Net-(JP2-B)
+SAME  Net-(U1-+VCSEL) == Net-(U1-+VCSEL)
+SAME  Net-(U1--VCSEL) == Net-(U1--VCSEL)
+SAME  Net-(U1-CN) == Net-(U1-CN)
+SAME  Net-(U1-CP) == Net-(U1-CP)
+SAME  Net-(U1-VCP) == Net-(U1-VCP)
+DIFF  Net-(U2-NC) -> unconnected-(U2-NC-Pad4): removed ['C10.1']; added []
+DIFF  SCLK -> SCLK: removed ['J1.4']; added []
+DIFF  SDIO -> SDIO: removed ['J1.3']; added []
+DIFF  VDDIO -> VIN: removed ['JP1.2']; added ['C8.1', 'J2.2', 'U2.1', 'U2.3']
+DIFF  VIN -> VIN: removed ['J1.1', 'JP1.1', 'TP2.1']; added ['C3.1', 'R1.1', 'U1.6']
+DIFF  nCS -> nCS: removed ['J1.5']; added []
+DIFF  nRESET -> nRESET: removed ['J1.7']; added []
+DIFF  unconnected-(J2-MountPin-PadMP) -> +1V8: removed ['J2.MP']; added ['C1.1', 'C2.1', 'C9.1', 'U1.14', 'U2.5']
+SAME  unconnected-(J2-Pin_4-Pad4) == unconnected-(J2-Pad4)
+SAME  unconnected-(U1-NC-Pad4) == unconnected-(U1-NC-Pad4)
