@@ -34,9 +34,9 @@ Use a **0.1 mm stencil** (Hirose recommendation, `lib/hirose_fh34/datasheet.pdf`
 
 ## BOM notes
 
-- 9 BOM lines, all with a manufacturer part number and an orderable part number in `fab/bom.csv`. **No passive is smaller than 0603** (C1 and C6 are 0805, the rest 0603).
-- Supplier part numbers are the orderable manufacturer part numbers (Samsung full suffix: `...NNC` for 0603, `...NNNE` for 0805). The distributor stock numbers (Mouser, Digi-Key, LCSC) were not looked up: those sites refused automated lookups from this machine. Enter the stock number when ordering.
-- The BOM `MFR. Part #` fields in `pod.kicad_sch` drop the last packaging letter; `fab/bom.csv` has the full orderable number.
+- 9 BOM lines, all with a manufacturer part number and an **LCSC part number** (the JLCPCB assembly library uses the same numbers) in `fab/bom.csv`. **No passive is smaller than 0603** (C1 and C6 are 0805, the rest 0603).
+- LCSC numbers were looked up on 2026-12-23 through the JLCPCB parts search (exact manufacturer part number match) and, for C1591, C15849 and C25804, also on the LCSC product page. Stock is in the BOM. **Two lines had 0 stock that day: C1 (`CL21B335KPFNNNE`, C159775) and U1 (`PMW3610DM-SUDU`, C42442560).** Source them elsewhere before ordering; the sensor is also sold through PixArt distributors.
+- The `MFR. Part #` and `JLCPCB Part #` fields in `pod.kicad_sch` now carry the same orderable manufacturer numbers and LCSC numbers as `fab/bom.csv`. `docs/circuit-spec.md` writes the Samsung numbers without the final packaging letter (`...NNN`); the orderable parts add it (`...NNNC` for 0603, `...NNNE` for 0805).
 - JP2 (reset jumper) is pads only and has no part. It ships open: bridge it with solder only for a cable that uses pin 8 as reset.
 - Capacitor choice and bias derating: `docs/circuit-spec.md`, "Capacitor check at working bias".
 

@@ -4280,7 +4280,7 @@
 				(hide yes)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C88372"
 			(at 248.92 66.04 0)
 			(effects
 				(font
@@ -4544,7 +4544,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C1591"
 			(at 66.04 50.8 0)
 			(effects
 				(font
@@ -4553,7 +4553,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL10B104KB8NNN"
+		(property "MFR. Part #" "CL10B104KB8NNNC"
 			(at 66.04 50.8 0)
 			(effects
 				(font
@@ -4631,7 +4631,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C1591"
 			(at 66.04 62.23 0)
 			(effects
 				(font
@@ -4640,7 +4640,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL10B104KB8NNN"
+		(property "MFR. Part #" "CL10B104KB8NNNC"
 			(at 66.04 62.23 0)
 			(effects
 				(font
@@ -4782,7 +4782,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C95841"
 			(at 49.53 86.36 0)
 			(effects
 				(font
@@ -4791,7 +4791,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL21B106KOQNNN"
+		(property "MFR. Part #" "CL21B106KOQNNNE"
 			(at 49.53 86.36 0)
 			(effects
 				(font
@@ -5061,7 +5061,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C1591"
 			(at 96.52 50.8 0)
 			(effects
 				(font
@@ -5070,7 +5070,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL10B104KB8NNN"
+		(property "MFR. Part #" "CL10B104KB8NNNC"
 			(at 96.52 50.8 0)
 			(effects
 				(font
@@ -5436,7 +5436,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C1589"
 			(at 66.04 86.36 0)
 			(effects
 				(font
@@ -5445,7 +5445,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL10B103KB8NNN"
+		(property "MFR. Part #" "CL10B103KB8NNNC"
 			(at 66.04 86.36 0)
 			(effects
 				(font
@@ -5587,7 +5587,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C159775"
 			(at 49.53 50.8 0)
 			(effects
 				(font
@@ -5596,7 +5596,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL21B335KPFNNN"
+		(property "MFR. Part #" "CL21B335KPFNNNE"
 			(at 49.53 50.8 0)
 			(effects
 				(font
@@ -5826,7 +5826,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" ""
+		(property "JLCPCB Part #" "C1589"
 			(at 66.04 72.39 0)
 			(effects
 				(font
@@ -5835,7 +5835,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL10B103KB8NNN"
+		(property "MFR. Part #" "CL10B103KB8NNNC"
 			(at 66.04 72.39 0)
 			(effects
 				(font

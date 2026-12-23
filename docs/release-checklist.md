@@ -40,7 +40,7 @@ The values of C1 and C6 and the capacitor part numbers differ from SideraKB by d
 
 ## Known open items (not blockers for v0.1)
 
-- Distributor stock numbers are not in `fab/bom.csv` (lookups were blocked); the part numbers are manufacturer orderable numbers. The `MFR. Part #` fields in `pod.kicad_sch` lack the packaging suffix.
+- Supplier numbers are LCSC numbers (looked up 2026-12-23). C1 and U1 had 0 stock at LCSC that day; see `docs/assembly.md`.
 - The saved `pod.kicad_pcb` has an unfilled ground zone: always export with `--check-zones` and run DRC with `--refill-zones`.
 - Host-side pin order and connector orientation are not verified (`docs/interface.md`).
 - The actuator lid shape in the fit check is an assumption; a fully flat 180 degree swing would touch the sensor (`docs/fit-report.md`).

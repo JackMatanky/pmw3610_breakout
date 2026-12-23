@@ -193,11 +193,15 @@ def prop(block, key, val):
 
 # Task-5.3: pod capacitor parts (Samsung MLCC with published DC-bias curves; see docs/circuit-spec.md)
 CAPS = {
-    "C1": ("3.3uF", "CL21B335KPFNNN", ""),
-    "C2": ("100nF", "CL10B104KB8NNN", ""), "C3": ("100nF", "CL10B104KB8NNN", ""), "C4": ("100nF", "CL10B104KB8NNN", ""),
-    "C5": ("10nF", "CL10B103KB8NNN", ""), "C7": ("10nF", "CL10B103KB8NNN", ""),
-    "C6": ("10uF", "CL21B106KOQNNN", ""),
-    "C8": ("1uF", "CL10A105KB8NNNC", "C15849"), "C9": ("1uF", "CL10A105KB8NNNC", "C15849"),
+    "C1": ("3.3uF", "CL21B335KPFNNNE", "C159775"),
+    "C2": ("100nF", "CL10B104KB8NNNC", "C1591"),
+    "C3": ("100nF", "CL10B104KB8NNNC", "C1591"),
+    "C4": ("100nF", "CL10B104KB8NNNC", "C1591"),
+    "C5": ("10nF", "CL10B103KB8NNNC", "C1589"),
+    "C6": ("10uF", "CL21B106KOQNNNE", "C95841"),
+    "C7": ("10nF", "CL10B103KB8NNNC", "C1589"),
+    "C8": ("1uF", "CL10A105KB8NNNC", "C15849"),
+    "C9": ("1uF", "CL10A105KB8NNNC", "C15849"),
     "C10": ("22nF", "CL10B223KB8NNNC", "C21122"),
 }
 out_inst = []
@@ -215,7 +219,7 @@ for blk in instances:
         blk = blk.replace("\t\t(unit 1)\n", "\t\t(mirror y)\n\t\t(unit 1)\n", 1)
         blk = prop(blk, "Value", "FH34SRJ-8S-0.5SH(50)")
         blk = prop(blk, "Footprint", "pod:HRS_FH34SRJ-8S-0.5SH_50_")
-        blk = prop(blk, "JLCPCB Part #", "")
+        blk = prop(blk, "JLCPCB Part #", "C88372")
         blk = prop(blk, "MFR. Part #", "FH34SRJ-8S-0.5SH(50)")
         blk = re.sub(r'\(pin "MP"\n\t\t\t\(uuid "[^"]*"\)\n\t\t\)', '(pin "S1"\n\t\t\t(uuid "5a1e0001-0000-4000-8000-0000000000a1")\n\t\t)\n\t\t(pin "S2"\n\t\t\t(uuid "5a1e0001-0000-4000-8000-0000000000a2")\n\t\t)', blk)
     elif ref in CAPS:
@@ -225,8 +229,12 @@ for blk in instances:
         blk = prop(blk, "JLCPCB Part #", jlc)
     elif ref == "U1":
         blk = prop(blk, "Footprint", "pod:PMW3610_pod")
+        blk = prop(blk, "MFR. Part #", "PMW3610DM-SUDU")
+        blk = prop(blk, "JLCPCB Part #", "C42442560")
     elif ref == "U2":
         blk = prop(blk, "Footprint", "Package_TO_SOT_SMD:SOT-23-5")
+        blk = prop(blk, "MFR. Part #", "TLV74318PDBVR")
+        blk = prop(blk, "JLCPCB Part #", "C485152")
     out_inst.append(blk)
 
 # ---- shield pins to GND, plus power flags (GND at J2, VIN at the VDD symbol of U2) ----
