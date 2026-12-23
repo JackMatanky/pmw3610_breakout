@@ -173,7 +173,18 @@ PWR_FLAG = '''(symbol "power:PWR_FLAG"
 # ---- lib_symbols: drop unused generic MountingPin and MountingHole, add Hirose ----
 lforms = split_top(libsyms, 0)
 keep = [libsyms[b:e] for b, e in lforms if not (libsyms[b:e].startswith('(symbol "Connector_Generic_MountingPin:') or libsyms[b:e].startswith('(symbol "Mechanical:MountingHole'))]
+# Use the installed KiCad library copies of the stock symbols (the SideraKB copies came from another KiCad version and trigger lib_symbol_mismatch)
+STOCK_SYMS = Path("/Users/jack/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")  # the libraries kicad-cli 10 uses
+def stock(lib, name):
+    txt = (STOCK_SYMS / f"{lib}.kicad_sym").read_text()
+    for b, e in split_top(txt, 0):
+        if txt[b:e].startswith(f'(symbol "{name}"'):
+            return txt[b:e].replace(f'(symbol "{name}"', f'(symbol "{lib}:{name}"', 1)
+    raise KeyError(name)
+SWAP = {"Device:C_Small": stock("Device", "C_Small"), "Jumper:SolderJumper_2_Open": stock("Jumper", "SolderJumper_2_Open")}
+keep = [SWAP.get(re.match(r'\(symbol "([^"]+)"', k).group(1), k) for k in keep]
 keep = [fix_u1(k) if "PMW3610DM-SUDU" in k[:60] else k for k in keep]
+PWR_FLAG = stock("power", "PWR_FLAG")
 new_lib = "(lib_symbols\n\t\t" + "\n\t\t".join(k.strip() for k in keep) + "\n\t\t" + hsym + "\n\t\t" + PWR_FLAG + "\n\t)"
 
 # ---- instances ----
@@ -232,7 +243,8 @@ def power_inst(lib, ref, val, x, y, rot, k):
             f'\t\t(instances\n\t\t\t(project "pod"\n\t\t\t\t(path "/0a24e726-7b2f-42a2-8e64-ccc5f26dfd32"\n\t\t\t\t\t(reference "{ref}")\n\t\t\t\t\t(unit 1)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)')
 
 nc = '(no_connect\n\t\t(at 64.77 148.59)\n\t\t(uuid "5a1e0006-0000-4000-8000-0000000000f0")\n\t)'
-extra = [nc, wire((254.0, 83.82), (254.0, 86.36), 0), wire((251.46, 83.82), (251.46, 86.36), 1),
+# the stock SolderJumper_2_Open pins are 1.27 mm longer than the SideraKB copy: stub wires keep JP2 connected
+extra = [nc, wire((224.79, 76.2), (226.06, 76.2), 6), wire((233.68, 76.2), (234.95, 76.2), 7), wire((254.0, 83.82), (254.0, 86.36), 0), wire((251.46, 83.82), (251.46, 86.36), 1),
          wire((251.46, 86.36), (252.73, 86.36), 2), wire((252.73, 86.36), (254.0, 86.36), 3), wire((254.0, 86.36), (256.54, 86.36), 4),
          power_inst("power:GND", "#PWR040", "GND", 252.73, 86.36, 0, 0),
          power_inst("power:PWR_FLAG", "#FLG01", "PWR_FLAG", 256.54, 86.36, 270, 1)]
@@ -255,7 +267,10 @@ syms = [re.sub(r'^\(symbol "pod:', '(symbol "', s) for s in syms]
 pretty = root / "lib/pod.pretty"
 pretty.mkdir(exist_ok=True)
 for srcf in ("lib/PMW3610_pod.kicad_mod", "lib/hirose_fh34/HRS_FH34SRJ-8S-0.5SH_50_.kicad_mod"):
-    (pretty / Path(srcf).name).write_bytes((root / srcf).read_bytes())
+    data = (root / srcf).read_bytes()
+    if "FH34SRJ" in srcf:  # Task-7: 0.05 mm mask expansion so the 0.5 mm pitch pads keep a mask web (was 0.102)
+        data = data.replace(b"(solder_mask_margin 0.102)", b"(solder_mask_margin 0.05)")
+    (pretty / Path(srcf).name).write_bytes(data)
 (root / "fp-lib-table").write_text('(fp_lib_table\n  (version 7)\n  (lib (name "pod")(type "KiCad")(uri "${KIPRJMOD}/lib/pod.pretty")(options "")(descr "Pod footprints (copies of lib/PMW3610_pod.kicad_mod and the Hirose footprint)"))\n)\n')
 (root / "sym-lib-table").write_text('(sym_lib_table\n  (version 7)\n  (lib (name "pod")(type "KiCad")(uri "${KIPRJMOD}/lib/pod.kicad_sym")(options "")(descr "PMW3610, TLV74318, Hirose FH34SRJ symbols"))\n)\n')
 (root / "pod.kicad_sch").write_text(text)

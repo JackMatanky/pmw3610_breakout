@@ -146,6 +146,7 @@ class Board:
         self.cu = [np.zeros((self.H, self.W), np.int16) for _ in range(2)]
         self.area_mask = self._board_mask()
         self.tracks, self.vias = [], []
+        self.holeblk = np.zeros((self.H, self.W), bool)  # via centres closer than 0.25 mm hole-to-hole to a drill
         self.padcells = {}
         self.padcore = {}
         self.failures = []
@@ -153,6 +154,10 @@ class Board:
         for p in self.parts.values():
             for pad in p.pads:
                 self._paint_pad(pad)
+        for p in self.parts.values():
+            for pad in p.pads:
+                if pad.get('drill'):
+                    self._hole(pad['wx'], pad['wy'], pad['drill'] / 2, 0.45)  # JLCPCB pad hole-to-hole 0.45 mm
         self.cache = {}
 
     # ---- raster helpers
@@ -167,6 +172,15 @@ class Board:
 
     def py(self, j):
         return self.y0 + j * G
+
+    def _hole(self, x, y, r, gap=0.25):
+        R = (r + VIA_DRILL / 2 + gap + 0.05) / G
+        i, j = self.ix(x), self.iy(y)
+        n = int(math.ceil(R))
+        for dj in range(-n, n + 1):
+            for di in range(-n, n + 1):
+                if di * di + dj * dj <= R * R and 0 <= j + dj < self.H and 0 <= i + di < self.W:
+                    self.holeblk[j + dj, i + di] = True
 
     def _board_mask(self):
         m = np.zeros((self.H, self.W), bool)
@@ -308,6 +322,7 @@ class Board:
         came = {}
         heap = []
         cuF, cuB = self.cu[0].ravel(), self.cu[1].ravel()
+        hb = self.holeblk.ravel()
         tgt = {(L, i, j) for (L, i, j) in targets}
         tc_i, tc_j = tcenter
         VIA_COST = 80.0
@@ -330,7 +345,7 @@ class Board:
             if gnd_mode:
                 # goal: a free via site (no copper on either layer, via-clear on both) reached on F.Cu
                 idx = j * W + i
-                if node not in tree and not viablk[0][idx] and not viablk[1][idx] and cuF[idx] == 0 and cuB[idx] == 0 and main[idx]:
+                if node not in tree and not viablk[0][idx] and not viablk[1][idx] and cuF[idx] == 0 and cuB[idx] == 0 and main[idx] and not hb[idx]:
                     return self._unwind(came, node, via_end=True)
             elif node in tgt:
                 return self._unwind(came, node)
@@ -355,7 +370,7 @@ class Board:
             if not gnd_mode:
                 idx = j * W + i
                 ownpad = cuF[idx] == nid and cuB[idx] == nid
-                if ownpad or (not viablk[0][idx] and not viablk[1][idx] and cuF[idx] in (0, nid) and cuB[idx] in (0, nid)):
+                if ownpad or (not viablk[0][idx] and not viablk[1][idx] and cuF[idx] in (0, nid) and cuB[idx] in (0, nid) and not hb[idx]):
                     nl = 1 - L
                     ng = g + (0.0 if ownpad else VIA_COST)
                     if not blk[nl][idx] and ng < gscore[nl][idx]:
@@ -382,6 +397,7 @@ class Board:
             if n[0] == "via":
                 x, y = self.px(n[1]), self.py(n[2])
                 self.vias.append((x, y, nid))
+                self._hole(x, y, VIA_DRILL / 2)
                 self._disk(0, n[1], n[2], VIA_D / 2 / G, nid)
                 self._disk(1, n[1], n[2], VIA_D / 2 / G, nid)
                 continue
@@ -393,7 +409,11 @@ class Board:
             if a[0] != b[0]:
                 runs.append(run)
                 x, y = self.px(a[1]), self.py(a[2])
+                if self.cu[0][a[2], a[1]] == nid and self.cu[1][a[2], a[1]] == nid:
+                    run = [b]  # layer change on own through-hole copper: no new via
+                    continue
                 self.vias.append((x, y, nid))
+                self._hole(x, y, VIA_DRILL / 2)
                 self._disk(0, a[1], a[2], VIA_D / 2 / G, nid)
                 self._disk(1, a[1], a[2], VIA_D / 2 / G, nid)
                 run = [b]

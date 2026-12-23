@@ -162,7 +162,7 @@
 		)
 		(fill no)
 		(layer "Dwgs.User")
-		(uuid "66d43325-c087-4347-81c8-c848e8153610")
+		(uuid "dedad90a-1e1d-458d-b651-187de634d36b")
 	)
 	(fp_rect
 		(start -8.012 -4.3)
@@ -173,11 +173,11 @@
 		)
 		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "55755dda-54cc-416f-b851-c6d95a4527fc")
+		(uuid "f1aa593d-57ac-4ce8-a0b3-f45c75d7342a")
 	)
 	(fp_rect
-		(start -9 6.5)
-		(end 9.25 -6.5)
+		(start -9 6.2)
+		(end 9.25 -6.2)
 		(stroke
 			(width 0.05)
 			(type default)

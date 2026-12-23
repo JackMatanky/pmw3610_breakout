@@ -26,5 +26,8 @@ out = pat.sub(rect(slot, "Edge.Cuts", 0.1) + rect(lens, "Dwgs.User", 0.1), src)
 out = out.replace('(footprint "PMW3610DM-SUDU 16Pin"', '(footprint "PMW3610_pod"')
 out = out.replace('(descr "PMW3610DM-SUDU special 16pin molded lead-frame DIP")',
                   '(descr "PMW3610DM-SUDU 16 pin THT with datasheet Fig. 5 through slot (16.96 x 8.6) on Edge.Cuts; lens outline on Dwgs.User. SideraKB pads, CERN-OHL-P-2.0")')
+# Task-7: courtyard +/-6.2 mm in Y (pad ring edge at 5.975); the SideraKB +/-6.5 mm overlaps the capacitor rows (docs/placement-study.md)
+out, n = re.subn(r'(\(fp_rect\n\t\t\(start )-9 6\.5(\)\n\t\t\(end )9\.25 -6\.5(\)[\s\S]*?\(layer "F\.CrtYd"\))', r'\g<1>-9 6.2\g<2>9.25 -6.2\g<3>', out)
+assert n == 1, "courtyard rect not found"
 (root / "lib/PMW3610_pod.kicad_mod").write_text(out)
 print("slot", slot)

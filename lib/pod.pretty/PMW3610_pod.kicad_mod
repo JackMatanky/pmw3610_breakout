@@ -173,8 +173,8 @@
 		(layer "Dwgs.User")
 	)
 	(fp_rect
-		(start -9 6.5)
-		(end 9.25 -6.5)
+		(start -9 6.2)
+		(end 9.25 -6.2)
 		(stroke
 			(width 0.05)
 			(type default)

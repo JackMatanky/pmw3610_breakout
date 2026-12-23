@@ -1,0 +1,5 @@
+(version 1)
+# JLCPCB 2-layer: pad hole-to-hole 0.45 mm, via hole-to-hole 0.2 mm (the project minimum 0.25 mm applies to via-to-via)
+(rule "pad hole to hole"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "A.Type == 'Pad' || B.Type == 'Pad'"))
