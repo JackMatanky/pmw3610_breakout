@@ -47,3 +47,9 @@ The values of C1 and C6 and the capacitor part numbers differ from SideraKB by d
 - The board edge runs 0.225 mm past the connector mouth under the cable tail (`docs/fit-report.md` note 1).
 - Hole-to-hole and mask-bridge warnings from the study boards, and the C6 bias margin (54 % of nominal), are noted in `docs/placement-study.md` and `docs/circuit-spec.md`.
 - No physical prototype has been built.
+
+## Repair round 1 (2026-12-23)
+
+After the first execution review the following were fixed and the release was re-tagged: LCSC supplier numbers and matching schematic fields (F-102); `cad/netlist_diff.py` now reports merged and removed nets and checks the allowed list itself (F-001); stale wording in `docs/interface.md` and `docs/circuit-spec.md` (F-002); saved bias curves in `lib/bias-curves/` (F-003); reconstructed archive of the deleted plan, `docs/archive/pod-plan-deleted.md` (F-101); keep-out and actuator wording (F-103); outline jogs removed, area now 251.16 mm2 (F-104; one deliberate 0.25 mm step remains at the lower-left lobe corner, KiCad X -9.175 to -9.425 at Y 5.875); stale lock file removed (F-105); superseded-connector banner on the research file (F-106).
+
+Release hygiene (F-105): no KiCad process was running; the stale `~pod.kicad_pro.lck` (dated 03:15) was deleted and is covered by `.gitignore`. `git status --short --ignored` showed a clean tree before tagging (only the ignored `cad/placement/__pycache__/`). The tag `v0.1` (first set on commit 54d3684, local repo, no remote) was moved to the final commit.
