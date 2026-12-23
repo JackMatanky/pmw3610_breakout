@@ -53,7 +53,7 @@ Measured from the written files. "Unrouted" is the number of connections the rou
 - **B** was tried with a taller escape floor (+/-8.8 mm) and a regulator on the wing. The router could not connect it: 14 connections open (several GND via sites, MOTION, SDIO, SCLK),
   one clearance error. The five top-row signals have to run around the slot corner inside a strip that holds only a few tracks, so this layout needs more room than the others. It is
   reported as not valid; its area is therefore not a result.
-- **Choice: A**, the smallest valid candidate by 22.7 mm2 (8.4 %) over G and D, which are equal within 0.03 mm2.
+- **Choice: A**, the smallest valid candidate by 22.6 mm2 (8.4 %) over G and D, which are equal within 0.03 mm2.
   (Why A wins: the top pad row carries the five host signals, so a connector right above it needs short fans of tracks; D and G add either a wing or a corner extension to the outline.)
 
 Picture of each board: `cad/placement/<name>/<name>.png` (F.Cu and B.Cu tracks, courtyards, outline).
@@ -112,4 +112,4 @@ so it is not a fair saving. The box is square-ish (19 x 23) instead of 15.5 x 30
   is free to reroute; what it can rely on is the placement, the outline, the web widths (1.0 mm) and the fact that a complete route exists.
 - Three nets have to cross from the top pad row to the bottom row around the slot (+VCSEL, GND, and either VIN or +1V8); with the VDDIO jumper gone, only VIN and +VCSEL use tracks and GND uses the B.Cu pour (the pour must be tied with a track or the web, as in the study boards).
 - The slot is 0.3 mm from every track and pad by the study rule; the webs next to the slot are 1.0 mm wide.
-- Not verified: lens and housing clearance for parts near the slot (Task-8), the actuator swing behind J2 (rear of the connector is 0.65 mm from the sensor courtyard), real assembly rules of the fabricator (Task-7.2).
+- Not verified: lens and housing clearance for parts near the slot (Task-8), the actuator swing behind J2 (the rear of the connector courtyard is 1.55 mm from the sensor courtyard), real assembly rules of the fabricator (Task-7.2).
