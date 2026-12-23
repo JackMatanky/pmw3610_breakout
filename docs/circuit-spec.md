@@ -87,3 +87,40 @@ Requirements carried into the pod: X5R or X7R only (no Y5V or Z5U); rated voltag
 - SideraKB J2 pin order (GND, VIN, nCS, NC, SDIO, SCLK, MOTION, nRESET) is the reference for Task-3.1. J1 pin order differs (VIN first).
 - J2 pin 8 only reaches the sensor reset when JP2 is closed. SideraKB ships it open.
 - The datasheet text has no external capacitor values; the values above are SideraKB's, not independently confirmed by PixArt.
+
+## Capacitor check at working bias (Task-5.3)
+
+### What the datasheets require
+
+- **PMW3610 Fig. 6, sensor block** (`lib/pmw3610/PMW3610DM-SUDU_datasheet.pdf`, p.5): C12 10 nF on +VCSEL/PASS_T; C16 100 nF and C17 3.3 uF/16 V on VDD; C15 100 nF on VDDIO; C13 100 nF X7R between CP and CN; C10 10 uF X7R and C11 10 nF X7R on VCP. Capacitor note for C10, C11, C13: surface mount, **X7R**, +/-10 %, rated 6.3 V to 16 V. Layout note: keep CN, CP, VCP traces to their capacitors shorter than 5 mm and wider than 20 mil.
+- The datasheet gives nominal values only, no minimum effective capacitance. **Assumption (mine, not PixArt's): effective capacitance after DC bias and the -10 % tolerance must stay at 50 % or more of the Fig. 6 value.**
+- **TLV74318** (TI TLV743P datasheet, section 8.1.1, fetched 2026-12-23): X5R or X7R; output capacitor 1 uF or larger, input capacitor 0.1 uF to 1 uF; electrical table is specified with CIN = COUT = 1 uF; VIN 1.4 V to 5.5 V. Requirement used: effective rail capacitance on +1V8 of at least 1 uF, and on VIN at least 0.1 uF.
+- Working voltages used (worst case): VIN 3.3 V; +1V8 up to 2.1 V (VDD max); VDDIO up to 3.3 V; CP-CN up to 2.1 V; VCP and +VCSEL up to 4.2 V. The VCP bound is my estimate (2 x 2.1 V, charge-pump doubling); PixArt gives no VCP voltage in the datasheet text. C6 is the only part that is sensitive to this number: it still passes at 4.2 V, and at 5 V it would keep 49.7 % (before tolerance).
+
+### Part choices and bias results
+
+SideraKB's original parts (Table in Task-2.3) have no manufacturer DC-bias curve I could obtain, and C6 is X5R although Fig. 6 asks for X7R. The pod therefore specifies Samsung Electro-Mechanics MLCCs whose bias curve is published. The Sidera MPNs for C8, C9 and C10 already are Samsung and are kept. The pod BOM line for every cap below is a Samsung part; the final ordering letter (packaging, for example `E` or `C`) is chosen at purchase. JLCPCB numbers for the new parts were not looked up (the schematic leaves the field empty for them; Task-9 fills the supplier numbers).
+
+Source for every curve: Samsung Electro-Mechanics product page `https://product.samsungsem.com/mlcc/<part>.do` (embedded "DCBias" data, 25 C, 1 kHz, retrieved 2026-12-23); the bias columns below are read from that data. "After tol." multiplies the biased value by 0.9 (+/-10 % tolerance). Temperature drift is not included (X7R/X5R within +/-15 % over range; not applied).
+
+| Ref | Role | Pod part (dielectric, rated V, size) | Nominal | Working V | dC at bias | Effective (bias) | Effective (after tol.) | Need | Result |
+|---|---|---|---|---|---|---|---|---|---|
+| C1 | +1V8 bulk (Fig. 6 C17) | CL21B335KPFNNN (X7R, 10 V, 0805) | 3.3 uF | 2.1 V | -0.2 % | 3.29 uF | 2.96 uF | at least 1.65 uF | pass |
+| C2 | +1V8 HF (C16) | CL10B104KB8NNN (X7R, 50 V, 0603) | 100 nF | 2.1 V | +1.1 % | 101 nF | 91 nF | at least 50 nF | pass |
+| C3 | VDDIO (C15) | CL10B104KB8NNN (X7R, 50 V, 0603) | 100 nF | 3.3 V | +1.1 % | 101 nF | 91 nF | at least 50 nF | pass |
+| C4 | CP-CN (C13) | CL10B104KB8NNN (X7R, 50 V, 0603) | 100 nF | 2.1 V | +1.1 % | 101 nF | 91 nF | at least 50 nF, X7R | pass |
+| C5 | +VCSEL (C12) | CL10B103KB8NNN (X7R, 50 V, 0603) | 10 nF | 4.2 V | +1.0 % | 10.1 nF | 9.1 nF | at least 5 nF | pass |
+| C6 | VCP bulk (C10) | CL21B106KOQNNN (X7R, 16 V, 0805) | 10 uF | 4.2 V | -40.2 % | 5.98 uF | 5.38 uF | at least 5 uF, X7R | pass, 54 % of nominal, thin margin |
+| C7 | VCP HF (C11) | CL10B103KB8NNN (X7R, 50 V, 0603) | 10 nF | 4.2 V | +1.0 % | 10.1 nF | 9.1 nF | at least 5 nF, X7R | pass |
+| C8 | VIN input | CL10A105KB8NNNC (X5R, 50 V, 0603) | 1 uF | 3.3 V | -18.4 % | 0.82 uF | 0.73 uF | 0.1 uF to 1 uF | pass |
+| C9 | +1V8 output with C1 | CL10A105KB8NNNC (X5R, 50 V, 0603) | 1 uF | 2.1 V | -7.2 % | 0.93 uF | 0.84 uF | part of the 1 uF rail total | pass |
+| C10 | DNP (U2 pin 4) | CL10B223KB8NNNC (X7R, 50 V, 0603) | 22 nF | 0 V | n/a | n/a | n/a | not populated | n/a |
+
+Rail totals after tolerance: +1V8 = C1 + C2 + C9 = 2.96 + 0.09 + 0.84 = 3.89 uF, against the TI figure of 1 uF or larger and the PixArt Fig. 6 pair (100 nF plus 3.3 uF). VIN = C8 = 0.73 uF, inside the TI 0.1 to 1 uF input guidance.
+
+Notes:
+
+- Rated voltage: every part is rated at 4 x its worst working voltage or more except C6 (16 V on 4.2 V, 3.8 x) and C1 (10 V on 2.1 V, 4.8 x). Fig. 6 says 6.3 to 16 V for C10, C11, C13; the 50 V 0603 parts for C4 and C7 are above that range on purpose, because the higher rating gives less bias loss (see the dC column) and the same dielectric.
+- C6 changed from X5R 25 V (Sidera, `CL21A106KAYNNNE`) to X7R 16 V (`CL21B106KOQNNN`) to match Fig. 6. At 4.2 V the old part loses 41.8 %, so the bias loss is equal; the margin is the same either way. If the layout can spare area, a second 10 uF in parallel would give a comfortable margin, but the PixArt reference has one 10 uF.
+- 0603 policy: every passive except C1 and C6 is 0603 (R1 included). C1 and C6 stay 0805 as bulk parts; a 0603 3.3 uF or 10 uF X7R at this voltage loses too much capacitance to meet the table.
+- The schematic fields `MFR. Part #` and `Value` are set from this table by `cad/make_schematic.py`. C1's value text no longer says "/16V".

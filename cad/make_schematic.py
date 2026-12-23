@@ -180,6 +180,15 @@ new_lib = "(lib_symbols\n\t\t" + "\n\t\t".join(k.strip() for k in keep) + "\n\t\
 def prop(block, key, val):
     return re.sub(rf'(\(property "{re.escape(key)}" )"[^"]*"', lambda m: f'{m.group(1)}"{val}"', block, count=1)
 
+# Task-5.3: pod capacitor parts (Samsung MLCC with published DC-bias curves; see docs/circuit-spec.md)
+CAPS = {
+    "C1": ("3.3uF", "CL21B335KPFNNN", ""),
+    "C2": ("100nF", "CL10B104KB8NNN", ""), "C3": ("100nF", "CL10B104KB8NNN", ""), "C4": ("100nF", "CL10B104KB8NNN", ""),
+    "C5": ("10nF", "CL10B103KB8NNN", ""), "C7": ("10nF", "CL10B103KB8NNN", ""),
+    "C6": ("10uF", "CL21B106KOQNNN", ""),
+    "C8": ("1uF", "CL10A105KB8NNNC", "C15849"), "C9": ("1uF", "CL10A105KB8NNNC", "C15849"),
+    "C10": ("22nF", "CL10B223KB8NNNC", "C21122"),
+}
 out_inst = []
 for blk in instances:
     ref = re.search(r'\(property "Reference" "([^"]+)"', blk).group(1)
@@ -196,6 +205,11 @@ for blk in instances:
         blk = prop(blk, "JLCPCB Part #", "")
         blk = prop(blk, "MFR. Part #", "FH34SRJ-8S-0.5SH(50)")
         blk = re.sub(r'\(pin "MP"\n\t\t\t\(uuid "[^"]*"\)\n\t\t\)', '(pin "S1"\n\t\t\t(uuid "5a1e0001-0000-4000-8000-0000000000a1")\n\t\t)\n\t\t(pin "S2"\n\t\t\t(uuid "5a1e0001-0000-4000-8000-0000000000a2")\n\t\t)', blk)
+    elif ref in CAPS:
+        val, mpn, jlc = CAPS[ref]
+        blk = prop(blk, "Value", val)
+        blk = prop(blk, "MFR. Part #", mpn)
+        blk = prop(blk, "JLCPCB Part #", jlc)
     elif ref == "U1":
         blk = prop(blk, "Footprint", "pod:PMW3610_pod")
     elif ref == "U2":
