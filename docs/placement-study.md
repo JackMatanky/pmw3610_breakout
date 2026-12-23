@@ -71,7 +71,7 @@ Method: each optional part was added to A. Two measures:
 | Reset jumper JP2 | SJ2 (3.3 x 2.5 courtyard) | 231.77 | **+0.18 (+0.1 %)** | 248.19 | **+0.97 (+0.4 %)** | fits in free outline space beside R1, C3 |
 | VDDIO selector JP1 | SJ3 (4.6 x 2.5) | 233.80 | **+2.21 (+1.0 %)** | not routable in this tool | n/a | adds the +1V8 net to the top side: a fourth net crossing the slot webs; at +1.8 mm per web the router still failed (unrouted VIN, clearance errors). Estimated routed cost: one more 0.8 mm web x 13.8 mm = about +11 mm2 |
 | Header J1 (1x7, 2.54 mm) | 17.8 x 3.6 mm header | 311.41 | **+79.82 (+34.5 %)** | not routable in this tool | n/a | best placement was a vertical strip on a left wing; five signals would have to run the length of the board edge |
-| Test points TP1 to TP3 (D1.5) | 3 pads | 263.37 | **+31.78 (+13.7 %)** | 277.24 | **+30.02 (+12.1 %)** | each pad has a 2.6 mm courtyard in the SideraKB footprint |
+| Test points TP1 to TP3 (D1.5) | 3 pads | 263.37 | **+31.78 (+13.7 %)** | 277.24 | **+30.02 (+12.1 %)** | each pad has a 2.5 mm diameter courtyard in the KiCad TestPoint_Pad_D1.5mm footprint |
 | C10 (DNP) | 1 x 0603 | 237.28 | **+5.69 (+2.5 %)** | 252.83 | **+5.61 (+2.3 %)** | only a placeholder for regulators with a bypass pin; TLV74318 pin 4 is NC |
 
 **Decision** (Task-7 applies it to the schematic):
