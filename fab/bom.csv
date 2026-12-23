@@ -6,5 +6,5 @@ C6,1,10uF X7R 16V,C_0805_2012Metric,Samsung Electro-Mechanics,CL21B106KOQNNNE,LC
 "C8,C9",2,1uF X5R 50V,C_0603_1608Metric,Samsung Electro-Mechanics,CL10A105KB8NNNC,LCSC,C15849,11915830,
 J2,1,FFC 8-way 0.5 mm back-flip,HRS_FH34SRJ-8S-0.5SH_50_,Hirose,FH34SRJ-8S-0.5SH(50),LCSC,C88372,31381,
 R1,1,10k 1%,R_0603_1608Metric,UNI-ROYAL,0603WAF1002T5E,LCSC,C25804,44189757,any 0603 10k 1% equivalent is fine
-U1,1,PMW3610DM-SUDU,PMW3610_pod,PixArt,PMW3610DM-SUDU,LCSC,C42442560,0 (out of stock),through-hole DIP-16; hand-solder; check other PixArt distributors if still out of stock
+U1,1,PMW3610DM-SUDU,PMW3610_breakout,PixArt,PMW3610DM-SUDU,LCSC,C42442560,0 (out of stock),through-hole DIP-16; hand-solder; check other PixArt distributors if still out of stock
 U2,1,TLV74318PDBVR,SOT-23-5,Texas Instruments,TLV74318PDBVR,LCSC,C485152,21923,1.8 V LDO

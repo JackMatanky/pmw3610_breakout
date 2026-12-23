@@ -1,7 +1,7 @@
-"""Task-8 3D fit check. Writes docs/fit-report.json-style numbers to stdout (JSON).
+"""3D fit check. Writes the results as JSON to stdout.
 
 Run from the repo root:
-  kicad-cli pcb export step pod.kicad_pcb --board-only --no-dnp -o cad/fit/pod-board.step
+  kicad-cli pcb export step pmw3610_breakout.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step
   uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py > cad/fit/fit-result.json
 
 Frame: CAD frame of the CadQuery model (PCB top Z = 0, Y up = -KiCad Y). The KiCad STEP export keeps X, flips Y, and puts
@@ -9,6 +9,7 @@ the board bottom at Z = 0, so the board is shifted down by its own thickness. Co
 """
 import json
 import math
+import re
 from pathlib import Path
 
 import cadquery as cq
@@ -42,11 +43,23 @@ def box(cx, cy, z0, w, d, h):
 
 res = {}
 
-# --- board
-board = load(ROOT / "cad/fit/pod-board.step")
+# --- placement: read every footprint (x, y, rot) from the board file, relative to U1 (KiCad frame, Y down)
+pcb_text = (ROOT / "pmw3610_breakout.kicad_pcb").read_text()
+place = {}
+for blk in pcb_text.split("\n\t(footprint ")[1:]:
+    ref_m = re.search(r'\(property "Reference" "([^"]+)"', blk)
+    at_m = re.search(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", blk)
+    if ref_m and at_m:
+        place[ref_m.group(1)] = (float(at_m.group(1)), float(at_m.group(2)), float(at_m.group(3) or 0))
+U1X, U1Y, _ = place["U1"]
+rel = {r: (x - U1X, y - U1Y, rot) for r, (x, y, rot) in place.items()}
+
+# --- board (KiCad STEP is in absolute board coordinates with Y flipped: move U1 to the origin)
+board = load(ROOT / "cad/fit/breakout-board.step")
 bb = board.val().BoundingBox()
 thick = bb.zmax - bb.zmin
-board = board.translate((0, 0, -bb.zmax))
+board = board.translate((-U1X, U1Y, -bb.zmax))
+bb = board.val().BoundingBox()
 res["board_bbox"] = [round(v, 3) for v in (bb.xmin, bb.xmax, bb.ymin, bb.ymax)]
 res["board_thickness_dielectric"] = round(thick, 3)
 
@@ -68,9 +81,16 @@ ref = load(LIB / "pmw3610/PMW3610-PCB-reference.step")
 rbig, rholes = slice_wires(ref, -0.9)
 bbig, bholes = slice_wires(board, -0.9)
 bholes_big = [h for h in bholes if h[2] >= 0.6]
+def area(w):
+    return (w[1] - w[0]) * (w[3] - w[2])
+
+
+bslot = sorted(bbig, key=area)[-1:] if bbig else []   # the sensor slot is the largest opening
+mounts = [w for w in bbig if w not in bslot]            # the other openings are the mounting holes
 res["ref_slot"] = rbig
-res["board_slot"] = bbig
-res["slot_max_diff_mm"] = round(max(abs(a - b) for a, b in zip(rbig[0], bbig[0])), 3) if rbig and bbig else None
+res["board_slot"] = bslot
+res["mounting_holes_bbox"] = mounts
+res["slot_max_diff_mm"] = round(max(abs(a - b) for a, b in zip(rbig[0], bslot[0])), 3) if rbig and bslot else None
 ref_set = {(h[0], h[1]) for h in rholes}
 diffs = []
 for h in bholes_big:
@@ -79,7 +99,7 @@ for h in bholes_big:
 res["ref_pin_holes"] = len(rholes)
 res["board_pin_holes"] = len(bholes_big)
 res["pin_hole_max_pos_diff_mm"] = round(max(diffs), 3) if diffs else None
-res["board_holes_other_than_pins"] = len(bholes) - len(bholes_big)
+res["board_holes_other_than_pins"] = len(bholes) - len(bholes_big) + len(mounts)
 
 # --- sensor and lens (SideraKB frame = footprint frame, U1 at origin, rot 0)
 sensor = load(LIB / "pmw3610/PMW3610DM-SUDU.step")
@@ -88,23 +108,37 @@ res["sensor_lens_mm3"] = round(inter(sensor, lens), 6)
 res["lens_board_mm3"] = round(inter(lens, board), 6)
 res["sensor_board_mm3"] = round(inter(sensor, board), 6)
 
-# --- connector J2 at KiCad (-2.0, -9.8), rot 0 -> CAD (-2.0, +9.8)
-J = (-2.0, 9.8)
-conn = load(LIB / "hirose_fh34/FH34SRJ-8S-0.5SH_50_.step").translate((J[0], J[1], 0))
+# --- connector J2 (KiCad position relative to U1, rot 0) -> CAD (x, -y)
+J = (rel["J2"][0], -rel["J2"][1])
+conn = load(LIB / "hirose_fh34/FH34SRJ-8S-0.5SH_50_.step").rotate((0, 0, 0), (0, 0, 1), rel["J2"][2]).translate((J[0], J[1], 0))
 cb = conn.val().BoundingBox()
 res["connector_bbox"] = [round(v, 3) for v in (cb.xmin, cb.xmax, cb.ymin, cb.ymax, cb.zmin, cb.zmax)]
+# cable slot direction: probe the model along Y at cable height (z 0.5 above the board top) at the connector centre.
+# The open side of the slot has no material at the end of the scan.
+probe = [conn.val().isInside(cq.Vector(J[0], cb.ymin + i * 0.05, 0.5), 1e-4) for i in range(int((cb.ymax - cb.ymin) / 0.05) + 1)]
+first, last = probe.index(True), len(probe) - 1 - probe[::-1].index(True)
+open_plus_y = (len(probe) - 1 - last) > 5
+open_minus_y = first > 5
+mid_board_y = (bb.ymin + bb.ymax) / 2
+res["connector_slot_opens_toward"] = "+Y" if open_plus_y else ("-Y" if open_minus_y else "unknown")
+res["connector_slot_faces_board_edge"] = bool((open_plus_y and J[1] > mid_board_y) or (open_minus_y and J[1] < mid_board_y))
 res["connector_board_mm3"] = round(inter(conn, board), 6)
 res["connector_sensor_mm3"] = round(inter(conn, sensor), 6)
 res["connector_lens_mm3"] = round(inter(conn, lens), 6)
 res["connector_to_sensor_min_gap_mm"] = round(gap(conn, sensor), 3)
 
 # --- passives as simple boxes (no 3D models in the project): (x, kicad y, w, d, h)
-parts = {
-    "R1": (-7.4, -7.0, 1.6, 0.8, 0.55), "C3": (-7.4, -8.6, 1.6, 0.8, 1.0),
-    "C6": (-7.15, 7.3, 2.0, 1.25, 1.45), "C7": (-3.9, 7.1, 1.6, 0.8, 1.0), "C4": (-0.75, 7.1, 1.6, 0.8, 1.0),
-    "C2": (2.5, 7.1, 1.6, 0.8, 1.0), "C9": (5.5, 7.1, 1.6, 0.8, 1.0), "C5": (-4.6, 9.15, 1.6, 0.8, 1.0),
-    "C8": (-1.5, 9.0, 1.6, 0.8, 1.0), "C1": (1.8, 9.1, 2.0, 1.25, 1.45), "U2": (6.2, 9.9, 2.9, 1.6, 1.3),
+SIZE = {  # (w, d, h) at rot 0
+    "R1": (1.6, 0.8, 0.55), "C3": (1.6, 0.8, 1.0), "C4": (1.6, 0.8, 1.0), "C5": (1.6, 0.8, 1.0),
+    "C7": (1.6, 0.8, 1.0), "C8": (1.6, 0.8, 1.0), "C9": (1.6, 0.8, 1.0), "C2": (1.6, 0.8, 1.0),
+    "C6": (2.0, 1.25, 1.45), "C1": (2.0, 1.25, 1.45), "U2": (2.9, 1.6, 1.3),
 }
+parts = {}
+for ref_, (w, d, h) in SIZE.items():
+    x, y, rot = rel[ref_]
+    if round(rot) % 180 == 90:
+        w, d = d, w
+    parts[ref_] = (x, y, w, d, h)
 bad = {}
 for ref_, (x, ky, w, d, h) in parts.items():
     b = box(x, -ky, 0, w, d, h)
@@ -149,7 +183,7 @@ for limit in (100, 180):
 res["actuator_swing"] = swing
 
 # --- merged STEP for viewing: board + sensor + lens + connector + placeholder boxes for passives (+ closed and 90 deg lid)
-asm = cq.Assembly(name="pod-fit")
+asm = cq.Assembly(name="breakout-fit")
 asm.add(board, name="board", color=cq.Color(0.1, 0.5, 0.2))
 asm.add(sensor, name="U1_sensor", color=cq.Color(0.2, 0.2, 0.2))
 asm.add(lens, name="LM18_lens", color=cq.Color(0.7, 0.8, 0.9, 0.6))
@@ -158,6 +192,6 @@ for ref_, (x, ky, w, d, h) in parts.items():
     asm.add(box(x, -ky, 0, w, d, h), name=ref_ + "_box")
 asm.add(lid(90), name="actuator_open_90deg", color=cq.Color(1, 0, 0, 0.4))
 asm.add(ffc, name="ffc_path", color=cq.Color(1, 0.5, 0, 0.5))
-asm.save(str(ROOT / "cad/fit/pod-fit-assembly.step"))
+asm.save(str(ROOT / "cad/fit/breakout-fit-assembly.step"))
 
 print(json.dumps(res, indent=1))

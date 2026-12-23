@@ -1,0 +1,57 @@
+reference nets: 19   breakout nets: 16
+
+## Pins only in the reference (removed)
+- C10.1 (net Net-(U2-NC))  [listed]
+- C10.2 (net GND)  [listed]
+- J1.1 (net VIN)  [listed]
+- J1.2 (net GND)  [listed]
+- J1.3 (net SDIO)  [listed]
+- J1.4 (net SCLK)  [listed]
+- J1.5 (net nCS)  [listed]
+- J1.6 (net MOTION)  [listed]
+- J1.7 (net nRESET)  [listed]
+- J2.MP (net unconnected-(J2-MountPin-PadMP))  [listed]
+- JP1.1 (net VIN)  [listed]
+- JP1.2 (net VDDIO)  [listed]
+- JP1.3 (net +1V8)  [listed]
+- JP2.1 (net nRESET)  [listed]
+- JP2.2 (net Net-(J2-Pin_8))  [listed]
+- TP1.1 (net GND)  [listed]
+- TP2.1 (net VIN)  [listed]
+- TP3.1 (net +1V8)  [listed]
+
+## Pins only in the breakout (added)
+- J2.S1 (net GND)  [listed]
+- J2.S2 (net GND)  [listed]
+
+## Reference nets that vanish or merge
+- unconnected-(J2-MountPin-PadMP): net removed (no pin survives)  ['J2.MP']
+- MERGE: reference nets ['VDDIO', 'VIN'] -> breakout net VIN  [listed]
+- MERGE: reference nets ['Net-(J2-Pin_8)', 'nRESET'] -> breakout net nRESET  [listed]
+
+## Net-by-net result
++1V8 -> +1V8: changed; lost ['JP1.3', 'TP3.1'], gained []
+GND -> GND: changed; lost ['C10.2', 'J1.2', 'TP1.1'], gained ['J2.S1', 'J2.S2']
+MOTION -> MOTION: changed; lost ['J1.6'], gained []
+Net-(J2-Pin_8) -> nRESET: changed; lost ['JP2.2'], gained ['R1.2', 'U1.7']
+Net-(U1-+VCSEL) -> Net-(U1-+VCSEL): same pins; lost [], gained []
+Net-(U1--VCSEL) -> Net-(U1--VCSEL): same pins; lost [], gained []
+Net-(U1-CN) -> Net-(U1-CN): same pins; lost [], gained []
+Net-(U1-CP) -> Net-(U1-CP): same pins; lost [], gained []
+Net-(U1-VCP) -> Net-(U1-VCP): same pins; lost [], gained []
+Net-(U2-NC) -> unconnected-(U2-NC-Pad4): changed; lost ['C10.1'], gained []
+SCLK -> SCLK: changed; lost ['J1.4'], gained []
+SDIO -> SDIO: changed; lost ['J1.3'], gained []
+VDDIO -> VIN: changed; lost ['JP1.2'], gained ['C8.1', 'J2.2', 'U2.1', 'U2.3']
+VIN -> VIN: changed; lost ['J1.1', 'JP1.1', 'TP2.1'], gained ['C3.1', 'R1.1', 'U1.6']
+nCS -> nCS: changed; lost ['J1.5'], gained []
+nRESET -> nRESET: changed; lost ['J1.7', 'JP2.1'], gained ['J2.8']
+unconnected-(J2-MountPin-PadMP): removed
+unconnected-(J2-Pin_4-Pad4) -> unconnected-(J2-Pad4): same pins; lost [], gained []
+unconnected-(U1-NC-Pad4) -> unconnected-(U1-NC-Pad4): same pins; lost [], gained []
+
+## Parts
+only in reference: ['C10', 'J1', 'JP1', 'JP2', 'TP1', 'TP2', 'TP3']
+only in pmw3610_breakout: []
+
+UNLISTED DIFFERENCES: 0

@@ -1,81 +1,85 @@
-# Pod interface spec
+# Interface
 
-One 8-way, 0.5 mm FFC connector: Hirose **FH34SRJ-8S-0.5SH(50)** (`lib/hirose_fh34`). This is the only electrical interface. Signal order follows SideraKB J2 (`docs/circuit-spec.md`, J2 row). It is **not** interchangeable with other pod pinouts; do not advertise compatibility with them.
+The board has one 8-way, 0.5 mm FFC connector: a Hirose FH34SRJ-8S-0.5SH(50). It is the only electrical interface. The signal order follows SideraKB J2. It is not interchangeable with other breakout pinouts.
 
-Hirose drawing references below are pages of `lib/hirose_fh34/datasheet.pdf` ("p.6", "p.8", "p.9").
+Page numbers below refer to `lib/hirose_fh34/datasheet.pdf`.
 
-## Pin table (Task-3.1)
+## Pin table
 
-Directions are from the pod's point of view. Connector pin n is the contact with the same number on the Hirose drawing (Contact No. 1: p.6 and p.8). Footprint: pin 1 is the +X pad (`lib/hirose_fh34/HRS_FH34SRJ-8S-0.5SH_50_.kicad_mod`).
+The directions are from the point of view of the breakout. Pin n is the contact with the same number on the Hirose drawing (pages 6 and 8).
 
-| Pin | Signal | Dir | Pod net | Level / notes |
-|---|---|---|---|---|
-| 1 | GND | power | GND | Ground and logic return |
-| 2 | VIN | in | VIN | Pod supply; see range below |
-| 3 | nCS | in | nCS | Chip select, active low. Host drives it |
-| 4 | NC | none | unconnected | Leave open. Not routed on the pod |
-| 5 | SDIO | bidir | SDIO | Serial data, push-pull, one wire |
-| 6 | SCLK | in | SCLK | Serial clock, 2 MHz max, host drives |
-| 7 | MOTION | out | MOTION | Motion interrupt, active low |
-| 8 | nRESET | in | Net-(J2-Pin_8) -> nRESET only if jumper JP2 is closed | Reset, active low. Optional: the pod works with the pin unconnected |
+| Pin | Signal | Direction | Notes |
+|---|---|---|---|
+| 1 | GND | power | Ground and logic return |
+| 2 | VIN | in | Supply. See the range below. |
+| 3 | nCS | in | Chip select, active low. The host drives it. |
+| 4 | NC | none | Leave open. Not routed on the board. |
+| 5 | SDIO | bidirectional | Serial data on one wire, push-pull |
+| 6 | SCLK | in | Serial clock, 2 MHz maximum. The host drives it. |
+| 7 | MOTION | out | Motion interrupt, active low |
+| 8 | nRESET | in | Reset, active low. Optional. The on-board 10k pull-up (R1) holds the line high, so you can leave it open. |
 
-8 of 8 pins defined.
+## Supply
 
-### Supply
+- VIN is 3.0 to 3.3 V, nominal 3.3 V. VDDIO is tied to VIN. The sensor sets the limit: VDDIO is 1.7 to 3.3 V recommended and 3.4 V absolute maximum.
+- The regulator (TLV74318, 1.8 V) makes the sensor VDD from VIN. Its own input range is 1.4 to 5.5 V, so the sensor limit decides.
+- There is no 1.8 V logic option. Every host signal must use 3.3 V logic.
+- Supply noise is 150 mV peak to peak at most, from 10 kHz to 50 MHz. The rise time must be 1 ms or longer.
+- Connect VIN to the 3.3 V rail. Do not connect it to RAW, VBUS or a battery pin.
 
-- **VIN: 3.0 to 3.3 V, nominal 3.3 V, when VDDIO is tied to VIN** (SideraKB JP1 on the VIN side, or the fixed link that replaces it). The limit is the sensor: VDDIO is 1.7 to 3.3 V recommended, 3.4 V absolute maximum (PMW3610 datasheet, operating and absolute-maximum tables). This is the pod's default: it matches the XIAO's 3.3 V I/O.
-- The pod's regulator (TLV74318, 1.8 V) makes VDD from VIN. Its own input range (1.4 to 5.5 V, TI TLV743P datasheet, checked in Task-5.3, `docs/circuit-spec.md`) is wider than the 3.3 V limit, so VDDIO sets the limit.
-- **Final decision (Task-6.4):** the VDDIO selector JP1 was removed and VDDIO is fixed to VIN. The 1.8 V VDDIO option does not exist on this pod; VIN is 3.0 to 3.3 V and every host signal is 3.3 V logic.
-- Supply noise: 150 mVp-p max, 10 kHz to 50 MHz (PMW3610 datasheet). Rise time 1 ms or longer, 0 to VDD.
+## Logic levels (VDDIO = 3.3 V)
 
-### Logic levels (VDDIO = 3.3 V)
-
-From the PMW3610 datasheet DC table (percentages of VDDIO):
+These come from the PMW3610 datasheet DC table.
 
 | Parameter | Limit | At 3.3 V |
 |---|---|---|
-| VIL (SCLK, SDIO, nCS inputs) | 0.2 x VDDIO max | 0.66 V |
-| VIH | 0.8 x VDDIO min | 2.64 V |
-| VOL (SDIO, MOTION), 1 mA | 0.2 x VDDIO max | 0.66 V |
-| VOH, -1 mA | 0.8 x VDDIO min | 2.64 V |
-| Input voltage, all I/O | VDDIO + 0.5 V max | 3.8 V |
-| SCLK | 2 MHz max, 50 % duty | |
+| VIL (SCLK, SDIO, nCS inputs) | 0.2 x VDDIO, maximum | 0.66 V |
+| VIH | 0.8 x VDDIO, minimum | 2.64 V |
+| VOL (SDIO, MOTION) at 1 mA | 0.2 x VDDIO, maximum | 0.66 V |
+| VOH at -1 mA | 0.8 x VDDIO, minimum | 2.64 V |
+| Input voltage, all I/O | VDDIO + 0.5 V, maximum | 3.8 V |
 
-nRESET: the sensor has an internal pull-up and the pod adds R1 (10 k to VDDIO). A host that drives it must use open-drain or push-pull within the levels above. Leaving pin 8 open is allowed.
+A host that drives nRESET must use open-drain or push-pull outputs inside these levels.
 
-## Cable spec (Task-3.2)
+## Cable
 
-All values are the recommended FPC/FFC for FH34SRJ from Hirose p.8 (drawing "Recommended FPC/FFC Dimensions") and p.9 (table), 8-way row.
+The values are the Hirose recommended FPC/FFC for the FH34SRJ (pages 8 and 9).
 
-| Item | Value | Hirose reference |
-|---|---|---|
-| Thickness | **0.3 mm** +/- 0.03 (including stiffener, gold-plated contacts) | p.8 (film 0.3 +/- 0.03); p.4 ("t=0.3 +/- 0.03 Gold Plated") |
-| Pitch | **0.5 mm**, conductor 0.3 +/- 0.03 | p.8 |
-| Ways | 8 | p.9 row FH34SRJ-8S |
-| Conductor span B | 3.5 mm (pin 1 centre to pin 8 centre) | p.9 |
-| FFC width G | 4.5 +/- 0.05 mm | p.9 |
-| Contact side | **Either face.** The connector has both top and bottom contacts (back-flip actuator). The drawing shows Contact No. 1 at the right end for a top contact and at the left end for a bottom contact | p.2 (top and bottom contact design), p.8 |
-| Exposed (uncovered) contact length | **1.5 +/- 0.3 mm** | p.8 |
-| Stiffener (reinforcing film) length | **2.5 +/- 0.3 mm** from the tip; film thickness not given | p.8 |
-| Minimum exposed tail P | 0.5 mm min (dimension P on the stiffener side) | p.8 note |
-| Tip corner radius | R0.2 +/- 0.1 | p.8 |
-| Metal mask | 0.1 mm stencil, 0.25 mm pad openings | p.8 |
+| Item | Value |
+|---|---|
+| Thickness | 0.3 mm +/- 0.03, with the stiffener, gold-plated contacts |
+| Pitch | 0.5 mm. Conductor width 0.3 mm +/- 0.03. |
+| Ways | 8 |
+| Conductor span | 3.5 mm, from pin 1 centre to pin 8 centre |
+| Width | 4.5 mm +/- 0.05 |
+| Contact side | Either face. The connector has top and bottom contacts. |
+| Exposed contact length | 1.5 mm +/- 0.3 |
+| Stiffener length | 2.5 mm +/- 0.3 from the tip |
+| Tip corner radius | R0.2 +/- 0.1 |
 
-### Pin-order rule
+**Pin order.** The same Hirose part is expected at both ends. The face that carries the contacts at each end decides the mapping.
+- An opposite-side cable has the contacts on opposite faces at the two ends. Pin n at the breakout goes to pin n at the host. Both boards must lie the same way up, and the cable must run flat without a fold. Order this cable.
+- A same-side cable has the contacts on the same face at both ends. Pin n goes to pin 9-n. That puts host MOTION on breakout VIN. Do not use it.
+- Each 180 degree fold in the path flips the face. Count the folds.
+- Before you order, trace conductor 1 from end to end on a drawing. The host connector orientation is not fixed. Check it against the host footprint.
 
-The pod connector and the host connector are the same Hirose part, so the same cable works at both ends and the mapping is decided by which face carries the contacts at each end.
+## Connector on this board
 
-- **Opposite-side cable** (contacts on opposite faces at the two ends): pin n at the pod goes to pin n at the host when both boards sit the same way up and the cable runs flat between them without a fold or twist. This is the cable to order.
-- **Same-side cable** (contacts on the same face at both ends): pin n goes to pin 9-n, which is reversed. That would put host MOTION on pod VIN (pin 2 vs 7) and host nRESET on pod GND (pin 1 vs 8). **Do not use a reversed cable.** Each 180 degree fold in the path flips the face and so changes which type is needed; count the folds.
-- Rule check before ordering: write the host pin 1 and pod pin 1 positions on a drawing and trace conductor 1 end to end. If the host connector orientation is unknown, the rule above is not settled; the host side is outside this repo (main PCB is not edited) and must be confirmed against the host's `conn_ffc_hirose_8p` footprint, whose pin-1 mark is mirrored by its `side` option.
+- The cable slot opens toward the top board edge. The hold-down tabs are on the edge side. The signal tails face the sensor.
+- Seen from above, with the cable entering from the top edge, pin 1 is on the left and pin 8 is on the right.
+- Keep a rectangle 5.1 mm wide free of parts in front of the connector mouth. It is the cable width plus 0.3 mm each side. It reaches at least 2.5 mm out, the stiffener length. The FFC must not bend inside this length.
+- The actuator flips up about its rear hinge. A flat 180 degree opening would touch the sensor. Open it no more than vertical.
 
-### Tail keep-out (input to Task-6.2, Task-6.3, Task-8)
+## Host notes (Jacked Berryline TB)
 
-- Cable exits the housing mouth (the side opposite the back-flip actuator). Keep a rectangle 4.5 mm wide (G) plus 0.3 mm each side, extending at least **2.5 mm** (the stiffener length) straight out from the mouth, free of parts and tall copper features. The FFC must not bend inside this length.
-- The cable tail length beyond that is host-defined; no pod constraint.
-- The actuator flips up about its rear hinge; Task-8 checks the swing against the housing (connector height 1.0 mm).
+These notes come from earlier keyboard research that nobody tested on hardware.
 
-## Open items
-
-- Host-side pin order and connector orientation: not verified here (see pin-order rule).
-- Final jumper state (Task-6.4): JP1 removed (VDDIO fixed to VIN); JP2 kept, open by default, so pin 8 reaches the sensor reset only when JP2 is bridged.
+- The plan is a detached pod that holds only the ball, so tenting never tilts the ball. The planned ball is 34 mm. The board does not depend on the ball size.
+- The research assigned XIAO nRF52840 Plus pins as follows: CS on D17, MISO on D18, MOT on D19, SCK on D8 and MOSI on D10. This board has one data wire (SDIO) in place of MOSI and MISO. Pick one host pin for SDIO and check what the driver expects.
+- D8 and D10 are shared with the nice!view display in that plan. A shared bidirectional line could corrupt display data. A free pin avoids the question.
+- Check the driver for wake, motion interrupt and power behavior before you route the host board. The ZMK driver is [zmk-pmw3610-driver](https://github.com/badjeff/zmk-pmw3610-driver).
+- The research found that VIK 5 V and XIAO BAT_POS both connect to RAW. The config defines no 5 V supply on that pin. Measure the 3.3 V rail in USB mode and in battery mode before you connect the board.
+- Measure idle and active current on the complete keyboard before you estimate battery life.
+- The cable crosses the tent joint and flexes often. Route slack and support the cable.
+- A free pod slides when you push the ball. Give it mass, an anchor, or a mount to the tent legs.
+- Reference designs: the [Charybdis PMW3610 breakout](https://github.com/Bastardkb/charybdis-pmw3610-breakout), [ThingnusBall](https://github.com/derui/ThingnusBall) and [Crosses](https://github.com/Good-Great-Grand-Wonderful/crosses).

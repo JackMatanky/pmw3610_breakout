@@ -1,9 +1,0 @@
-P_base web + 0.0 feature rect delta 0.0 valid
-P_base start 247.22
-  step 0.5 rect 0 edge 2: 240.82
-  step 0.5 rect 2 edge 0: 237.75
-  step 0.25 rect 0 edge 2: 234.55
-  step 0.1 rect 0 edge 0: 234.15
-  step 0.1 rect 0 edge 2: 232.87
-  step 0.1 rect 0 edge 2: 231.59
-P_base final 231.59

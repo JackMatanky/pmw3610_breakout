@@ -1,1 +1,68 @@
+# -----------------------------------------------------------------------------
+# Filename:     keyboard/pmw3610_breakout/.gitignore
+# Docs:         https://git-scm.com/docs/gitignoreitignore
+# Description:  Prevents Git from tracking system, environment, tool, build,
+#               and cache files.
+# -----------------------------------------------------------------------------
+
+# ------------------------------------------------------------- #
+#                       Workstation Files                       #
+# ------------------------------------------------------------- #
+
+# --------------------------- MacOS --------------------------- #
+.DS_Store
+DS_Store
+._*
+.Spotlight-V100
+.Trashes
+__MACOSX/
+ehthumbs.db
+Thumbs.db
+
+# ----------------------- Google Drive ------------------------ #
+.tmp.driveupload/
+.tmp.drivedownload/
+
+# ------------------------------------------------------------ #
+#                 Temporary, Backup & Log Files                #
+# ------------------------------------------------------------ #
+*.sw?
+*.bak
+*.tmp
+*.log
+~*
+
+# ----------------------- Git Worktrees ----------------------- #
+.worktrees/
+
+# ------------------------------------------------------------- #
+#                    Local Development Tools                    #
+# ------------------------------------------------------------- #
+.cache/
+
+# -------------------------- Python --------------------------- #
+.venv
+*.py[cod]
+__pycache__/
+.pytest_cache/
+.mypy_cache
+.ruff_cache/
+
+# ------------------ Typescript & Javascript ------------------ #
+.vitest/
+node_modules/
+
+# --------------------------- YAML ---------------------------- #
+.ryl_cache/
+
+# ------------------------- Markdown -------------------------- #
+.rumdl_cache
+
+# ------------------------------------------------------------- #
+#                             KiCad                             #
+# ------------------------------------------------------------- #
 ~*.lck
+.history/
+cad/fit/breakout-fit-assembly.step
+*.kicad_prl
+cad/fit/breakout-board.step
