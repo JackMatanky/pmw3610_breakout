@@ -63,6 +63,26 @@ The values are the Hirose recommended FPC/FFC for the FH34SRJ (pages 8 and 9).
 - Each 180 degree fold in the path flips the face. Count the folds.
 - Before you order, trace conductor 1 from end to end on a drawing. The host connector orientation is not fixed. Check it against the host footprint.
 
+**Host side.** The host board `kb_builds/kb_jacked_berryline/ergogen/config_tb.yaml` already uses the same Hirose FH34SRJ-8S-0.5SH 8-way connector (6.0 x 3.8 mm). So the cable is an 8-way, 0.5 mm FFC with the same Hirose recommended dimensions as the table above. No part number is chosen. Order any cable that meets the table and is opposite-side.
+
+**Conductor table.** Each conductor keeps its number from end to end.
+
+| Conductor | Breakout signal | Host signal (working choice) |
+|---|---|---|
+| 1 | GND | GND |
+| 2 | VIN | 3.3 V rail |
+| 3 | nCS | XIAO D17 |
+| 4 | NC | not connected |
+| 5 | SDIO | XIAO D18 (one pin, bidirectional) |
+| 6 | SCLK | XIAO D8 |
+| 7 | MOTION | XIAO D19 |
+| 8 | nRESET | not connected (R1 holds it high) |
+
+**Unchecked before you order**
+- Pin 1 side and board edge of the host connector. Check them on the host footprint.
+- The host pin choice above comes from old research. Check it against the host schematic.
+- Check that the driver accepts one shared data wire on SDIO.
+
 ## Connector on this board
 
 - The cable slot opens toward the top board edge. The hold-down tabs are on the edge side. The signal tails face the sensor.
@@ -75,7 +95,7 @@ The values are the Hirose recommended FPC/FFC for the FH34SRJ (pages 8 and 9).
 These notes come from earlier keyboard research that nobody tested on hardware.
 
 - The plan is a detached pod that holds only the ball, so tenting never tilts the ball. The planned ball is 34 mm. The board does not depend on the ball size.
-- The research assigned XIAO nRF52840 Plus pins as follows: CS on D17, MISO on D18, MOT on D19, SCK on D8 and MOSI on D10. This board has one data wire (SDIO) in place of MOSI and MISO. Pick one host pin for SDIO and check what the driver expects.
+- The research assigned XIAO nRF52840 Plus pins as follows: CS on D17, MISO on D18, MOT on D19, SCK on D8 and MOSI on D10. This board has one data wire (SDIO) in place of MOSI and MISO. The working choice is below.
 - D8 and D10 are shared with the nice!view display in that plan. A shared bidirectional line could corrupt display data. A free pin avoids the question.
 - Check the driver for wake, motion interrupt and power behavior before you route the host board. The ZMK driver is [zmk-pmw3610-driver](https://github.com/badjeff/zmk-pmw3610-driver).
 - The research found that VIK 5 V and XIAO BAT_POS both connect to RAW. The config defines no 5 V supply on that pin. Measure the 3.3 V rail in USB mode and in battery mode before you connect the board.
