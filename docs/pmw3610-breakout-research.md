@@ -1,3 +1,5 @@
+> **SUPERSEDED CONNECTOR (read first).** This research was written before the pod design and assumes a **Molex 5034800800** connector and its pinout. The pod does **not** use it: the built design uses the **Hirose FH34SRJ-8S-0.5SH(50)** 8-way 0.5 mm FFC connector with the pin order in `docs/interface.md`. Do not build against the Molex pinout or footprint named below. The rest of this file is background research only (SideraKB reference, ball size comparison); the pod circuit and its changes are in `docs/circuit-spec.md`.
+
 # PMW3610 breakout research
 
 ## Scope and status
