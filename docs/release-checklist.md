@@ -24,7 +24,7 @@ The values of C1 and C6 and the capacitor part numbers differ from SideraKB by d
 ## 10.2 Research copied
 
 - `docs/pmw3610-breakout-research.md` copied from `kb_builds/kb_jacked_berryline/docs/`. It is background research from before the pod design: it assumes a Molex 5034800800 connector, which the pod does not use (the pod uses the Hirose FH34SRJ).
-- `kb_builds/kb_jacked_berryline/docs/pod-plan.md` deleted (stale: planned the main-PCB link as well and pre-dated this plan). `trackball-options.md` and the other originals were left in place; `trackball-options.md` is about the main board, so it was not copied.
+- `kb_builds/kb_jacked_berryline/docs/pod-plan.md` deleted (stale: planned the main-PCB link as well and pre-dated this plan). The file was untracked in the outer workspace and was **not archived before deletion**; there is no git copy. A reconstruction from the captured `cat` output is in `docs/archive/pod-plan-deleted.md` (see the note at its top). The deletion was specified by PLAN_v2 Task-10.2; no separate user confirmation is recorded. `trackball-options.md` and the other originals were left in place; `trackball-options.md` is about the main board, so it was not copied.
 
 ## Final checks (run 2026-12-23)
 
@@ -32,7 +32,7 @@ The values of C1 and C6 and the capacitor part numbers differ from SideraKB by d
 |---|---|---|
 | ERC | 0 errors, 0 warnings | `docs/reports/erc-final.rpt` |
 | DRC (`--refill-zones`) | 0 violations, 0 unconnected, 0 footprint errors | `docs/reports/drc-final.rpt` |
-| Board | 2 layers, 1.6 mm, slot on Edge.Cuts, 248.19 mm2 polygon area | `docs/placement-study.md` |
+| Board | 2 layers, 1.6 mm, slot on Edge.Cuts, 251.16 mm2 polygon area (outline cleaned in Task-16; 248.19 mm2 before) | `docs/placement-study.md` |
 | Lib file hashes | 0 mismatches | `lib/SOURCES.md` |
 | Gerbers | F/B Cu, mask, paste, silk, Edge.Cuts, drill | `fab/gerbers/`, `docs/assembly.md` |
 | BOM | 9 lines, no passive below 0603 | `fab/bom.csv` |
@@ -44,6 +44,6 @@ The values of C1 and C6 and the capacitor part numbers differ from SideraKB by d
 - The saved `pod.kicad_pcb` has an unfilled ground zone: always export with `--check-zones` and run DRC with `--refill-zones`.
 - Host-side pin order and connector orientation are not verified (`docs/interface.md`).
 - The actuator lid shape in the fit check is an assumption; a fully flat 180 degree swing would touch the sensor (`docs/fit-report.md`).
-- The board edge runs 0.125 mm past the connector mouth under the cable tail (`docs/fit-report.md` note 1).
+- The board edge runs 0.225 mm past the connector mouth under the cable tail (`docs/fit-report.md` note 1).
 - Hole-to-hole and mask-bridge warnings from the study boards, and the C6 bias margin (54 % of nominal), are noted in `docs/placement-study.md` and `docs/circuit-spec.md`.
 - No physical prototype has been built.

@@ -31,7 +31,7 @@ Volumes are exact OpenCascade boolean intersections.
 | Passive and U2 boxes / sensor, lens, connector | **0 mm3**; closest to sensor 1.15 mm, to lens 2.75 mm |
 | FFC path (4.5 x 0.3 mm strip at Z 0.35 to 0.65, leaving the connector mouth toward +Y) / board, sensor, lens | **0 mm3** |
 | Cable keep-out (5.1 x 2.5 mm in front of the mouth, all heights) / parts | **0 mm3** |
-| Cable keep-out / board | **0.975 mm3**: see note 1 |
+| Cable keep-out / board | **1.756 mm3**: see note 1 |
 | Actuator lid swing 0 to 100 degrees / sensor, lens, board | **0 mm3**; closest approach to the sensor 1.93 mm |
 | Actuator lid swing 0 to 180 degrees (upper bound) / sensor | **0.857 mm3**: see note 2 |
 
@@ -39,7 +39,7 @@ New interference (excluding the notes below): **0 mm3**.
 
 ## Notes and limits
 
-1. **Board ledge under the cable.** The top board edge is at KiCad Y = -11.825 and the connector mouth at -11.700, so a 0.125 mm strip of board lies under the cable tail (0.125 x 5.1 x 1.53 = 0.975 mm3). `docs/placement-study.md` said the keep-out was fully off the board; it is 0.125 mm on it. The cable runs at Z 0.35 to 0.65, above the board top, so this is not a collision, and no part or pad sits in the strip.
+1. **Board ledge under the cable.** After the Task-16 outline cleanup the top board edge is at KiCad Y = -11.925 and the connector mouth at -11.700, so a 0.225 mm strip of board lies under the cable tail (0.225 x 5.1 x 1.53 = 1.756 mm3; it was 0.125 mm and 0.975 mm3 before the cleanup). `docs/placement-study.md` first said the keep-out was fully off the board; it is 0.225 mm on it. The cable runs at Z 0.35 to 0.65, above the board top, so this is not a collision, and no part or pad sits in the strip.
 2. **Actuator swing is an assumption.** The Hirose drawing in `lib/hirose_fh34/datasheet.pdf` gives no opened-lid shape or angle that I could extract. The lid is modelled as a 5.8 x 3.8 x 0.5 mm plate hinged at the rear top edge of the connector body and swept in 5 degree steps. Up to 100 degrees (past vertical) it clears everything. Fully flat to the rear (180 degrees) it would touch the top of the sensor body by 0.857 mm3 (and 0 gap). Real opening is a back flip of about 90 to 100 degrees (not verified: check the actuator drawing in the Hirose datasheet before relying on it). Open the actuator no more than vertical.
 3. **Connector orientation** is inferred, not read from a model transform: the footprints carry no model offsets, so the STEP is placed at the footprint origin with rot 0. Signal pads (footprint Y -1.25) are on the +Y (cable) side. If the Hirose STEP is mirrored relative to its footprint, the connector box moves by under 2 mm in Y; the 2.45 mm gap to the sensor still leaves room, but re-check once a real model offset is added.
 4. **Passives are boxes**, not manufacturer models. Their heights are typical values.

@@ -47,7 +47,7 @@ Measured from the written files. "Unrouted" is the number of connections the rou
 | B | 293.71 mm2 | 24.20 x 20.20 | 13 / 0 | 374 / 16 | **14** | 1 | 10 hole-to-hole, 7 mask bridge | clear | **no** |
 
 - **Cable keep-out** (Task-3.2): a rectangle 5.1 mm wide (FFC 4.5 + 0.3 each side) and 2.5 mm deep (the stiffener) in front of the housing, drawn on Dwgs.User in each board.
-  In A, G and D the connector front sits at the top board edge, so the whole keep-out is off the board; no part courtyard or pad intersects it in any candidate (the tool checks this).
+  In A, G and D the connector front sits at the top board edge, so the keep-out is almost entirely off the board; **correction from Task-8 (`docs/fit-report.md` note 1): the final board edge runs 0.225 mm past the connector mouth, so a 0.225 mm strip of board lies under the first part of the keep-out (1.756 mm3 of board, 0.225 x 5.1 x 1.53 mm).** The cable runs above the board there and no part or pad is in the strip. No part courtyard or pad intersects the keep-out in any candidate (the tool checks this).
 - **Mask-bridge warnings** come from the Hirose footprint (0.3 mm pads at 0.5 mm pitch, mask margin 0.102 mm); they are the same in every board. **Hole-to-hole warnings** are
   via drills closer than 0.25 mm edge to edge; Task-7 should space the vias, or accept it with the fabricator.
 - **B** was tried with a taller escape floor (+/-8.8 mm) and a regulator on the wing. The router could not connect it: 14 connections open (several GND via sites, MOTION, SDIO, SCLK),
@@ -85,7 +85,7 @@ Method: each optional part was added to A. Two measures:
 - The mounting holes H1 to H4 were already dropped in Task-5.
 
 Result: the final circuit differs from SideraKB by the connector (Hirose with shield pads), and by J1, JP1, TP1 to TP3, C10 and H1 to H4 removed; VDDIO is merged with VIN.
-The handoff board with this decision is **`cad/placement/A_jp2/A_jp2.kicad_pcb`: 248.19 mm2, bounding box 19.35 x 23.45 mm**, fully routed, DRC clean.
+The handoff board with this decision is **`cad/placement/A_jp2/A_jp2.kicad_pcb`: 248.19 mm2, bounding box 19.35 x 23.45 mm**, fully routed, DRC clean. The released `pod.kicad_pcb` has the same parts and tracks but a cleaned outline (Task-16: the 0.05, 0.1 and 0.2 mm jogs left by the shrink tool are removed; area 251.16 mm2, same bounding box).
 Not all of the "all optional parts kept" case could be measured as one board (the five features together could not be placed without moving parts); the column sums are 0.18 + 2.21 + 79.82 + 31.78 + 5.69 = 119.7 mm2 placement-only, about +52 % over the core.
 
 ## 6.5 Comparison with the badjeff board (context only)
@@ -112,4 +112,4 @@ so it is not a fair saving. The box is square-ish (19 x 23) instead of 15.5 x 30
   is free to reroute; what it can rely on is the placement, the outline, the web widths (1.0 mm) and the fact that a complete route exists.
 - Three nets have to cross from the top pad row to the bottom row around the slot (+VCSEL, GND, and either VIN or +1V8); with the VDDIO jumper gone, only VIN and +VCSEL use tracks and GND uses the B.Cu pour (the pour must be tied with a track or the web, as in the study boards).
 - The slot is 0.3 mm from every track and pad by the study rule; the webs next to the slot are 1.0 mm wide.
-- Not verified: lens and housing clearance for parts near the slot (Task-8), the actuator swing behind J2 (the rear of the connector courtyard is 1.55 mm from the sensor courtyard), real assembly rules of the fabricator (Task-7.2).
+- Not verified in this study (Task-8 later checked them in `docs/fit-report.md`): lens and housing clearance for parts near the slot, and the actuator swing behind J2 (the rear of the connector courtyard is 1.55 mm from the sensor courtyard). Task-8 result: the actuator lid clears the sensor up to a 100 degree opening (1.93 mm gap), but **a fully flat 180 degree swing toward the sensor would touch the sensor body (0.857 mm3 overlap)**; the lid shape there is an assumption. Not verified: real assembly rules of the fabricator (Task-7.2).

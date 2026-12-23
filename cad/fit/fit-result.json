@@ -48,7 +48,7 @@
  "ffc_vs_board_mm3": 0,
  "ffc_vs_sensor_mm3": 0,
  "ffc_vs_lens_mm3": 0,
- "keepout_vs_board_mm3": 0.975375,
+ "keepout_vs_board_mm3": 1.755675,
  "keepout_vs_all_parts_mm3": 0,
  "mouth_y_cad": 11.7,
  "actuator_swing": {
