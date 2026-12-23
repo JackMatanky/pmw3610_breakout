@@ -6,7 +6,7 @@ It is made for a detached trackball pod. It works with any ball size. The housin
 
 ## Status
 
-Version 0.2, 2026-12-23. Nobody has built a prototype.
+Version 0.2, 2026-12-23. Nobody has built a prototype. Open: the host connector and cable are not chosen yet, the reset jumper is not measured against alternatives, and U1 has no stock at JLCPCB (hand-fit it from another distributor).
 
 | Item | Value |
 |---|---|
@@ -15,7 +15,7 @@ Version 0.2, 2026-12-23. Nobody has built a prototype.
 | Parts | All on one side. Nothing on the ball side. |
 | Mounting | Two M2 holes (2.2 mm, non-plated) in opposite corners |
 | Cable | The slot of the connector faces the top board edge |
-| DRC and ERC | 0 violations, 0 unconnected nets, 0 errors, 0 warnings |
+| DRC and ERC | 0 violations, 0 unconnected nets, 0 errors, 0 warnings (`mise run check`) |
 | 3D fit check | No interference with the sensor, the lens or the connector |
 
 ## Pins
@@ -47,20 +47,10 @@ The cable, the pin order and the host notes are in `docs/interface.md`.
 
 ## Checks
 
-Run these from this folder.
+Run these from this folder with KiCad closed. They need `mise`, `kicad-cli` 10 and `uv`.
 
-```
-kicad-cli pcb drc pmw3610_breakout.kicad_pcb --refill-zones --schematic-parity
-kicad-cli sch erc pmw3610_breakout.kicad_sch
-
-kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o /tmp/breakout.net
-python3 -I cad/netlist_diff.py /tmp/breakout.net cad/sidera-netlist.txt
-
-kicad-cli pcb export step pmw3610_breakout.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step
-uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py > cad/fit/fit-result.json
-```
-
-The commands to make the fab files are in `docs/assembly.md`.
+- `mise run check`: runs `drc`, `erc`, `netlist`, `pins` and `fit` (DRC, ERC, netlist diff against SideraKB, pin audit against the datasheet, 3D fit check). Run any one by name, for example `mise run pins`.
+- `mise run fab`: exports Gerbers, drill files and the placement file to `fab/`. It leaves a file untouched when only its date changed. `fab/bom.csv` is kept by hand.
 
 ## License
 

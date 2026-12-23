@@ -163,6 +163,6 @@ Run `cad/fit-check.py` as shown in the README. The script reads every part posit
 
 - Nobody has built a prototype.
 - The host connector orientation is not fixed. Check the cable pin mapping when you place the host connector. See `interface.md`.
-- The stock numbers in `fab/bom.csv` are from 2026-12-23. U1 and C1 were out of stock then.
+- The stock numbers in `fab/bom.csv` are from 2026-12-23. C1 was out of stock and is now the TDK C2012X7R1C335KT000N (3.3 uF X7R, 16 V). U1 had no stock at JLCPCB and no alternative part.
 - The saved PCB file does not store the ground pour as filled. Run DRC with `--refill-zones` and export Gerbers with `--check-zones`.
 - Check the annular ring of the 1.10 mm pad on a 0.70 mm drill (0.20 mm) against the rules of your fabricator.

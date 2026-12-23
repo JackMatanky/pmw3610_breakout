@@ -5103,7 +5103,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" "C159775"
+		(property "JLCPCB Part #" "C342839"
 			(at 49.53 50.8 0)
 			(effects
 				(font
@@ -5112,7 +5112,7 @@
 				(hide yes)
 			)
 		)
-		(property "MFR. Part #" "CL21B335KPFNNNE"
+		(property "MFR. Part #" "C2012X7R1C335KT000N"
 			(at 49.53 50.8 0)
 			(effects
 				(font

@@ -1,0 +1,21 @@
+OK   pad  1 +VCSEL   net Net-(U1-+VCSEL)  (datasheet p.2, 5) caps C5=10nF
+OK   pad  2 SDIO     net SDIO  (datasheet p.2)
+OK   pad  3 SCLK     net SCLK  (datasheet p.2)
+OK   pad  4 NC       net unconnected-(U1-NC-Pad4)  (datasheet p.2)
+OK   pad  5 NCS      net nCS  (datasheet p.2)
+OK   pad  6 VDDIO    net VIN  (datasheet p.2, 5) caps C3=100nF
+OK   pad  7 NRESET   net nRESET  (datasheet p.2)
+OK   pad  8 MOTION   net MOTION  (datasheet p.2)
+OK   pad  9 VCP      net Net-(U1-VCP)  (datasheet p.2, 5) caps C6=10uF, C7=10nF
+OK   pad 10 PASS_T   net Net-(U1-+VCSEL)  (datasheet p.2, 5)
+OK   pad 11 GND      net GND  (datasheet p.2)
+OK   pad 12 CP       net Net-(U1-CP)  (datasheet p.2)
+OK   pad 13 CN       net Net-(U1-CN)  (datasheet p.2)
+OK   pad 14 VDD      net +1V8  (datasheet p.2, 5) caps C2=100nF, C1=3.3uF
+OK   pad 15 XYLASER  net Net-(U1--VCSEL)  (datasheet p.2, 5)
+OK   pad 16 -VCSEL   net Net-(U1--VCSEL)  (datasheet p.2, 5)
+
+OK   CP-CN capacitor 100nF: C4 (datasheet p.5, Figure 6)
+OK   nRESET pull-up R1 = 10k to VDDIO (value is the SideraKB design value, not in the datasheet)
+
+16 pads checked, 0 differences

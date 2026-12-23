@@ -4,12 +4,7 @@ The files for the fab are in `fab/`. KiCad 10.0.9 made them.
 
 ## Regenerate the fab files
 
-```
-kicad-cli pcb export gerbers pmw3610_breakout.kicad_pcb --check-zones \
-  -l F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o fab/gerbers
-kicad-cli pcb export drill pmw3610_breakout.kicad_pcb -o fab/gerbers/ --format excellon --excellon-separate-th --generate-map --map-format gerberx2
-kicad-cli pcb export pos pmw3610_breakout.kicad_pcb --format csv --units mm --side front -o fab/pmw3610_breakout-cpl.csv
-```
+Run `mise run fab` with KiCad closed. It runs the `kicad-cli` exports (Gerbers with `--check-zones`, drill files, placement file) into `.cache/fab/` and copies over only the files that changed apart from their date lines. The commands are in `mise.toml`.
 
 Always use `--check-zones`. The saved PCB file does not store the ground pour as filled. Without the option, the B.Cu pour is empty.
 
@@ -29,6 +24,38 @@ Always use `--check-zones`. The saved PCB file does not store the ground pour as
 
 Tell the fabricator three things. The slot is a through cutout and the board has an internal cutout. The fab routes it from the Edge.Cuts loop, and no drill file holds it. The two 2.2 mm holes are non-plated. Check the annular ring of the sensor pads (0.20 mm: a 1.10 mm pad on a 0.70 mm drill) against the rules of the fab.
 
+## Fab limits
+
+I read both capability pages on 2026-12-23. Each rule in `pmw3610_breakout.kicad_dru` holds the stricter of the two. The board column is the value on this board.
+
+JLCPCB: <https://jlcpcb.com/capabilities/pcb-capabilities>. PCBWay: <https://www.pcbway.com/capabilities.html>.
+
+| Rule | JLCPCB | PCBWay | In `.kicad_dru` | This board |
+|---|---|---|---|---|
+| Plated pad annular ring (2 layers, 1 oz) | 0.20 mm (recommended 0.25, absolute minimum 0.18) | 0.15 mm | 0.20 mm | 0.20 mm (1.10 mm pad, 0.70 mm drill). Passes with no margin. |
+| Minimum drill | 0.15 mm | 0.15 mm | project 0.3 mm | 0.30 mm vias, 0.70 mm pads, 2.2 mm non-plated |
+| Via diameter against hole | 0.1 mm larger than the hole | not stated | project 0.5 mm | 0.6 mm on 0.3 mm |
+| Non-plated hole, minimum | 0.50 mm | not stated | | 2.2 mm |
+| Non-plated slot, minimum width | 1.0 mm | 0.8 mm | | 8.60 mm |
+| Slot with square corners | "Not supported" for rectangular holes and slots without rounded corners | not stated | | The slot has square corners. See the note below. |
+| Pad hole-to-hole | 0.45 mm | 16 mil = 0.41 mm | 0.45 mm | passes |
+| Via hole-to-hole | 0.2 mm | 11 mil = 0.28 mm | 0.28 mm | passes |
+| Plated hole to track | 0.28 mm (recommended 0.35) | not stated | 0.28 mm | passes |
+| Non-plated hole to track | 0.2 mm | not stated | project 0.25 mm | passes |
+| Copper to routed edge or slot | 0.2 mm | line to edge 0.25 mm (CNC) | project 0.3 mm | passes |
+| Track width and spacing, 1 oz | 0.10 / 0.10 mm | 0.10 / 0.10 mm | project 0.15 mm | passes |
+| SMD pad to pad, different nets | 0.15 mm | not stated | project clearance 0.15 mm | passes |
+| Solder mask web | 0.10 mm (0.13 mm black or white) | 4 mil = 0.10 mm, green | not a DRC rule | 0.10 mm on the Hirose pads: 0.20 mm gap less 0.05 mm margin each side. Use green, red, yellow, blue or purple mask. |
+| Stencil | page is script-rendered, not read | page not found, not read | | Hirose recommends 0.1 mm (datasheet page 8) |
+
+The DRC result is 0 violations with these rules, 0 unconnected items and 0 schematic parity issues. I tightened each new rule in a test run and it reported violations, so the rules are active.
+
+**Square slot corners.** The sensor slot (16.96 x 8.60 mm) comes from the PixArt footprint and has square corners in the Gerber. JLCPCB says square-cornered slots are not supported. A router makes a corner radius of the bit size anyway. Ask both fabs in the order remarks to accept the slot as drawn, or round the corners on Edge.Cuts. The fit check against the PixArt reference model used the square slot, so run `mise run fit` after any change.
+
+**Margin.** The 0.20 mm annular ring on the sensor pads meets the JLCPCB limit but not its 0.25 mm recommendation. A 1.20 mm pad on the same drill would give 0.25 mm. That change needs a new footprint and a new route, so I left it.
+
+**Gerber check (2026-12-23).** `mise run fab` output read back: 2 copper layers (F.Cu L1, B.Cu L2), an Edge.Cuts slot of 16.96 x 8.60 mm inside the outline, and drills of 0.30 mm (9 vias), 0.70 mm (16 sensor pads) and 2.2 mm (2 non-plated holes).
+
 ## Stencil
 
 Use a 0.1 mm stencil. Hirose recommends it (datasheet page 8). The Hirose pads need 0.25 mm openings for the 0.3 mm FFC pads. Keep the openings 1:1 for 0603 and 0805 parts. The through-hole sensor has no paste.
@@ -37,11 +64,22 @@ Use a 0.1 mm stencil. Hirose recommends it (datasheet page 8). The Hirose pads n
 
 - The BOM has 9 lines. Each line has a manufacturer part number and an LCSC part number. JLCPCB assembly uses the same numbers.
 - No passive is smaller than 0603. C1 and C6 are 0805. The rest are 0603.
-- I looked up the LCSC numbers on 2026-12-23 and noted the stock in the BOM. Two lines had 0 stock that day: C1 (`CL21B335KPFNNNE`, C159775) and U1 (`PMW3610DM-SUDU`, C42442560). Source them elsewhere before you order. PixArt distributors also sell the sensor.
+- I looked up the LCSC numbers and the stock on 2026-12-23 with the JLCPCB parts search. C1 had 0 stock (`CL21B335KPFNNNE`, C159775). I replaced it with the TDK `C2012X7R1C335KT000N` (C342839, 9837 in stock): the same 3.3 uF X7R in 0805, rated 16 V instead of 10 V. The Samsung bias curve in `lib/bias-curves` does not cover the TDK part. U1 (`PMW3610DM-SUDU`, C42442560) has 0 stock and JLCPCB lists no other PMW3610. U1 is hand-soldered, so it is not part of JLCPCB assembly: buy it from a PixArt distributor.
 - The schematic fields `MFR. Part #` and `JLCPCB Part #` carry the same numbers as the BOM.
 - The orderable Samsung parts add a packaging letter to the numbers in `design.md`: `...NNNC` for 0603 and `...NNNE` for 0805.
 - Capacitor choice and bias derating are in `design.md`.
 - The board has no reset jumper. Cable pin 8 goes to nRESET. Leave pin 8 open on the host if you do not need a reset line.
+
+## Hand-assembly check
+
+I checked this against the layout and the fit results in `design.md`. Nobody has built the board.
+
+- **Hot air.** All SMD parts are on the top side. The closest part to the sensor is 1.17 mm away, and the lens is 2.67 mm from the nearest passive. Use a nozzle of 5 mm or less and keep it away from the sensor if the sensor is already fitted. Better: reflow before the sensor goes in, as in the order below.
+- **Soldering U1.** The 16 leads are on the bottom. The slot and the lens sit between the two lead rows, so the bottom side is open for an iron. Nothing is on the bottom side.
+- **Order of parts.** Paste and reflow the SMD parts first (U2, J2, C1 to C9, R1). Solder U1 second. Fit the lens third, then the cable. The sensor takes one heat cycle only.
+- **Tallest part.** The fit check models C1 and C6 (0805) at 1.45 mm and U2 at 1.3 mm. J2 is 1.0 mm. The lens reference plane is 5.00 mm below the PCB top, so none of these parts touches the lens. The closest passive to the sensor is 1.17 mm away.
+- **Cable.** Open the actuator no more than vertical. A flat swing touches the sensor (`design.md`, 3D fit check).
+- **Hirose pads.** The pitch is 0.5 mm with a 0.2 mm gap and a 0.10 mm mask web. Inspect J2 for bridges under magnification after reflow.
 
 ## Assembly order
 

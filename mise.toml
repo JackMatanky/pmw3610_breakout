@@ -1,0 +1,52 @@
+# Run from this folder. Close KiCad first: kicad-cli and KiCad both write lock and history files.
+
+[tasks.drc]
+description = "DRC with schematic parity"
+run = ["mkdir -p .cache", "kicad-cli pcb drc pmw3610_breakout.kicad_pcb -o .cache/drc.rpt --refill-zones --schematic-parity --severity-all --exit-code-violations"]
+
+[tasks.erc]
+description = "ERC"
+run = ["mkdir -p .cache", "kicad-cli sch erc pmw3610_breakout.kicad_sch -o .cache/erc.rpt --severity-all --exit-code-violations"]
+
+[tasks.netlist]
+description = "Netlist diff against the SideraKB reference"
+run = [
+  "mkdir -p .cache",
+  "kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o .cache/breakout.net",
+  "python3 -I cad/netlist_diff.py .cache/breakout.net cad/sidera-netlist.txt",
+]
+
+[tasks.pins]
+description = "Pin audit against the PixArt datasheet"
+depends = ["netlist"]
+run = "python3 -I cad/pin_audit.py .cache/breakout.net"
+
+[tasks.fit]
+description = "3D fit check; fails on any interference"
+run = [
+  "kicad-cli pcb export step pmw3610_breakout.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step",
+  "uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py > cad/fit/fit-result.json",
+  """python3 -I -c "
+import json, sys
+d = json.load(open('cad/fit/fit-result.json'))
+bad = [k for k, v in d.items() if k.endswith('_mm3') and v and k != 'keepout_vs_board_mm3']
+bad += ['passive_box_interference'] * bool(d['passive_box_interference'])
+bad += ['slot_max_diff_mm'] * bool(d['slot_max_diff_mm'])
+print('fit interference:', bad or 'none')
+sys.exit(1 if bad else 0)
+" """,
+]
+
+[tasks.check]
+description = "Run DRC, ERC, netlist diff, pin audit and fit check"
+depends = ["drc", "erc", "netlist", "pins", "fit"]
+
+[tasks.fab]
+description = "Export Gerbers, drill files and the placement file; the BOM in fab/bom.csv is kept by hand"
+run = [
+  "rm -rf .cache/fab && mkdir -p .cache/fab/gerbers",
+  "kicad-cli pcb export gerbers pmw3610_breakout.kicad_pcb --check-zones -l F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o .cache/fab/gerbers",
+  "kicad-cli pcb export drill pmw3610_breakout.kicad_pcb -o .cache/fab/gerbers/ --format excellon --excellon-separate-th --generate-map --map-format gerberx2",
+  "kicad-cli pcb export pos pmw3610_breakout.kicad_pcb --format csv --units mm --side front -o .cache/fab/pmw3610_breakout-cpl.csv",
+  "python3 -I cad/fab_sync.py .cache/fab fab",
+]
