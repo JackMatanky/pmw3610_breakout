@@ -67,20 +67,25 @@ The values are the Hirose recommended FPC/FFC for the FH34SRJ (pages 8 and 9).
 
 **Conductor table.** Each conductor keeps its number from end to end.
 
-| Conductor | Breakout signal | Host signal (working choice) |
+| Conductor | Breakout signal | Host connection |
 |---|---|---|
 | 1 | GND | GND |
 | 2 | VIN | 3.3 V rail |
-| 3 | nCS | XIAO D17 |
-| 4 | NC | not connected |
-| 5 | SDIO | XIAO D18 (one pin, bidirectional) |
-| 6 | SCLK | XIAO D8 |
-| 7 | MOTION | XIAO D19 |
-| 8 | nRESET | not connected (R1 holds it high) |
+| 3 | nCS | Any GPIO |
+| 4 | NC | Not connected |
+| 5 | SDIO | Any GPIO that can change between input and output |
+| 6 | SCLK | Any GPIO |
+| 7 | MOTION | GPIO with interrupt and wake from sleep, if the host sleeps |
+| 8 | nRESET | Any GPIO, or not connected (R1 holds it high) |
+
+**Special GPIO needs.** Only MOTION and SDIO have a need.
+- MOTION is the interrupt line. The host needs a pin that can wake it from sleep if you want motion wake.
+- SDIO is one bidirectional wire. Use a pin that the driver can switch between input and output. A hardware SPI peripheral with separate MOSI and MISO pins does not fit without a driver for one data wire.
+- All host signals use 3.3 V logic. No pin needs 5 V tolerance or an analog function.
+- Pin choice is open. Choose the host pins when you route the host board.
 
 **Unchecked before you order**
 - Pin 1 side and board edge of the host connector. Check them on the host footprint.
-- The host pin choice above comes from old research. Check it against the host schematic.
 - Check that the driver accepts one shared data wire on SDIO.
 
 ## Connector on this board
@@ -95,8 +100,6 @@ The values are the Hirose recommended FPC/FFC for the FH34SRJ (pages 8 and 9).
 These notes come from earlier keyboard research that nobody tested on hardware.
 
 - The plan is a detached pod that holds only the ball, so tenting never tilts the ball. The planned ball is 34 mm. The board does not depend on the ball size.
-- The research assigned XIAO nRF52840 Plus pins as follows: CS on D17, MISO on D18, MOT on D19, SCK on D8 and MOSI on D10. This board has one data wire (SDIO) in place of MOSI and MISO. The working choice is below.
-- D8 and D10 are shared with the nice!view display in that plan. A shared bidirectional line could corrupt display data. A free pin avoids the question.
 - Check the driver for wake, motion interrupt and power behavior before you route the host board. The ZMK driver is [zmk-pmw3610-driver](https://github.com/badjeff/zmk-pmw3610-driver).
 - The research found that VIK 5 V and XIAO BAT_POS both connect to RAW. The config defines no 5 V supply on that pin. Measure the 3.3 V rail in USB mode and in battery mode before you connect the board.
 - Measure idle and active current on the complete keyboard before you estimate battery life.
