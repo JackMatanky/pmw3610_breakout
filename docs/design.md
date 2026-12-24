@@ -490,7 +490,7 @@ The ESD study ran after the layout study, on the shrunk boards (216.1 mm2 for `r
 | Clamp | Sensor input limit 3.8 V, sensor HBM rating 2 kV on all pins (p.6) | 8.8 V at 5 A (TLP, TI p.5) | 14 V at 5 A (TLP, TI p.7) |
 | ESD rating | Cable pins are exposed | IEC 61000-4-2 level 4, +/-12 kV contact, +/-15 kV air (TI p.1) | Rated for IEC 61000-4-2 (TI p.1) |
 
-Both parts pass the voltage, leakage and capacitance checks. Neither clamp keeps the sensor pin below 3.8 V during a strike, because no array can; the array takes most of the energy and the sensor keeps its own 2 kV protection for what is left. The TPD4E02B04 has the lower clamp, the lower capacitance and the smaller footprint, so it is the part used. Its 0.3 V of margin above 3.3 V is the one weak point; a host that drives a line above 3.6 V (not allowed by `A-7`) would see more leakage.
+Both parts pass the voltage, leakage and capacitance checks. Neither clamp keeps the sensor pin below 3.8 V during a strike, because no array can; the array takes most of the energy and the sensor keeps its own 2 kV protection for what is left. The TPD4E02B04 has the lower clamp, the lower capacitance and the smaller footprint, so it is the part used. Its 0.3 V of margin above 3.3 V is the one weak point; a host that drives a line above 3.6 V (not allowed by the host assumptions) would see more leakage.
 
 **Decision against the 5 % rule** (growth of 5 % or less, or an array that covers both nRESET and SDIO):
 
