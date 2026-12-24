@@ -1,7 +1,18 @@
 {
+ "part": "CL21B106KOQNNN",
+ "source": "https://product.samsungsem.com/mlcc/CL21B106KOQNNN.do",
+ "retrieved": "2026-12-23",
+ "size_code": "0805 (2012)",
+ "temperature_characteristic": "X7R(-55 ~ +125)",
+ "nominal": "10.0uF",
+ "tolerance": "\u00b110%",
+ "rated_voltage": "16.0Vdc",
+ "tcc_worst_0_40C_percent": -1.94,
+ "tcc_source": "same page, TCC chart at 0 V bias",
  "temp_C": 25.0,
  "freq_Hz": 1000,
  "adc": 0.0,
+ "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts",
  "points_V_dC_percent": [
   [
    0.0,
@@ -407,8 +418,5 @@
    16.0,
    -86.61665302081153
   ]
- ],
- "part": "CL21B106KOQNNN",
- "source": "https://product.samsungsem.com/mlcc/CL21B106KOQNNN.do (retrieved 2026-12-23)",
- "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts"
+ ]
 }

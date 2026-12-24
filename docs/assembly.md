@@ -56,6 +56,24 @@ The DRC result is 0 violations with these rules, 0 unconnected items and 0 schem
 
 **Gerber check (2026-12-23).** `mise run fab` output read back: 2 copper layers (F.Cu L1, B.Cu L2), an Edge.Cuts slot of 16.96 x 8.60 mm inside the outline, and drills of 0.30 mm (9 vias), 0.70 mm (16 sensor pads) and 2.2 mm (2 non-plated holes).
 
+## Variant fab files
+
+The two variant boards have their own fab files: `fab/reduced/` and `fab/ref-values/` (Gerbers, drill files, placement file and `bom.csv`). Make them with `VARIANT=<name> mise run fab`. Both were checked (`VARIANT=<name> mise run check`: DRC, ERC, netlist diff, pin audit, net area, fit check) and exported on 2026-12-24, and nothing was uploaded to any fab website.
+
+**Gerber and drill read-back against the fab limits above (2026-12-24):**
+
+| | `reduced` | `ref-values` | Limit |
+|---|---|---|---|
+| Copper layers | 2 (F.Cu, B.Cu), 1.6 mm | 2, 1.6 mm | 2 layers ordered |
+| Outline (Edge.Cuts) | 20.55 x 19.53 mm, 1.0 mm corners, one 2.0 mm corner | 21.20 x 19.53 mm, 1.0 mm corners | none stated |
+| Sensor slot | 16.96 x 8.60 mm, square corners | 16.96 x 8.60 mm, square corners | Not-plated slot at least 1.0 mm wide (JLCPCB), 0.8 mm (PCBWay): passes. The square-corner note above still applies. |
+| Plated holes | 12 x 0.30 mm (vias), 16 x 0.70 mm (sensor pins) | 20 x 0.30 mm, 16 x 0.70 mm | Minimum drill 0.15 mm: passes. Annular ring 0.20 mm on the sensor pads, as for v0.3. |
+| Non-plated holes | 2 x 2.2 mm | 2 x 2.2 mm | Minimum 0.50 mm: passes |
+| Hole to board edge (non-plated) | 0.30 mm rule, checked in DRC | same | Not stated by the fabs. The rule is set by the board. |
+| Copper to edge and slot, track width and spacing, hole to hole | 0 DRC violations with the stricter of both fab rules | same | see the table above |
+
+The 0402 parts need a 0.1 mm stencil with 1:1 openings, and they are fine for JLCPCB assembly. The layout rules keep 0.5 mm around each 0402 pad edge for hand soldering. U1 is not assembled by the fab.
+
 ## Stencil
 
 Use a 0.1 mm stencil. Hirose recommends it (datasheet page 8). The Hirose pads need 0.25 mm openings for the 0.3 mm FFC pads. Keep the openings 1:1 for 0603 and 0805 parts. The through-hole sensor has no paste.

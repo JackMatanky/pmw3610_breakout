@@ -1,7 +1,18 @@
 {
+ "part": "CL21B335KPFNNN",
+ "source": "https://product.samsungsem.com/mlcc/CL21B335KPFNNN.do",
+ "retrieved": "2026-12-23",
+ "size_code": "0805 (2012)",
+ "temperature_characteristic": "X7R(-55 ~ +125)",
+ "nominal": "3.3uF",
+ "tolerance": "\u00b110%",
+ "rated_voltage": "10.0Vdc",
+ "tcc_worst_0_40C_percent": -1.31,
+ "tcc_source": "same page, TCC chart at 0 V bias",
  "temp_C": 25.0,
  "freq_Hz": 1000,
  "adc": 0.0,
+ "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts",
  "points_V_dC_percent": [
   [
    0.0,
@@ -327,8 +338,5 @@
    10.0,
    -43.68764737892255
   ]
- ],
- "part": "CL21B335KPFNNN",
- "source": "https://product.samsungsem.com/mlcc/CL21B335KPFNNN.do (retrieved 2026-12-23)",
- "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts"
+ ]
 }

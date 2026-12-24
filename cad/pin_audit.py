@@ -2,6 +2,10 @@
 
 Usage: kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o /tmp/breakout.net
        python3 -I cad/pin_audit.py /tmp/breakout.net > cad/pin-audit.txt
+       python3 -I cad/pin_audit.py NETLIST variants/NAME/spec.json   (variant)
+
+The pad rules are the datasheet and apply to every variant. A variant spec (JSON) adds one check: every part in "esd_refs" must be in the
+netlist, and each of its pins must sit on a cable line (a net with a J2 signal pin), on GND or VIN, or be left open (an unconnected net). The cable lines are J2 pins 2 to 8.
 
 Prints one line per pad (OK or DIFF) and then the checks for supply decoupling and pull-up.
 Exit code 1 if any line is DIFF.
@@ -11,6 +15,7 @@ Datasheet: lib/pmw3610/PMW3610DM-SUDU_datasheet.pdf
   page 5   Figure 6, reference circuit (capacitors, tied pins)
 """
 
+import json
 import re
 import sys
 
@@ -77,7 +82,7 @@ def has_cap(values, nets, net, value, other="GND"):
     return None
 
 
-def main(path):
+def main(path, spec):
     values, nets = parse(path)
     pin_net = {p: n for n, ps in nets.items() for p in ps}
     bad = 0
@@ -120,8 +125,15 @@ def main(path):
     ok = r1 == PULLUP and "R1.1" in nets[pin_net[f"{U}.6"]]
     print(f"{'OK  ' if ok else 'DIFF'} nRESET pull-up R1 = {r1} to VDDIO (value is the SideraKB design value, not in the datasheet)")
     bad += not ok
+    for esd in spec.get("esd_refs", []):
+        pins = {p: n for p, n in pin_net.items() if p.split(".")[0] == esd}
+        cable = {n for p, n in pin_net.items() if re.fullmatch(r"J2\.[2-8]", p)}
+        off = {p: n for p, n in pins.items() if n not in cable | {"GND", "VIN"} and not n.startswith("unconnected-")}
+        ok = bool(pins) and not off
+        print(f"{'OK  ' if ok else 'DIFF'} ESD {esd}: {len(pins)} pins, nets {sorted(set(pins.values()))}" + (f"  <- off the cable lines: {off}" if off else ""))
+        bad += not ok
     print(f"\n{len(PADS)} pads checked, {bad} differences")
     return 1 if bad else 0
 
 
-sys.exit(main(sys.argv[1]))
+sys.exit(main(sys.argv[1], json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}))

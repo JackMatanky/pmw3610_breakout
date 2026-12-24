@@ -52,12 +52,18 @@
   -0.0,
   1.0
  ],
+ "j2_rotation_deg": 180.0,
+ "cable_direction_xy": [
+  0.0,
+  1.0
+ ],
  "connector_slot_opens_toward": "+Y",
  "connector_slot_faces_board_edge": true,
  "connector_board_mm3": 0,
  "connector_sensor_mm3": 0,
  "connector_lens_mm3": 0,
  "connector_to_sensor_min_gap_mm": 1.1,
+ "unsized_parts": [],
  "passive_box_interference": {},
  "passive_min_gap_to_sensor_mm": 1.17,
  "passive_min_gap_to_lens_mm": 2.67,
@@ -66,7 +72,10 @@
  "ffc_vs_lens_mm3": 0,
  "keepout_vs_board_mm3": 1.5606,
  "keepout_vs_all_parts_mm3": 0,
- "mouth_y_cad": 10.35,
+ "mouth_xy_cad": [
+  -2.105,
+  10.35
+ ],
  "actuator_swing": {
   "to_100deg": {
    "overlap_mm3": {
@@ -84,5 +93,6 @@
    },
    "min_gap_to_sensor_mm": 0.0
   }
- }
+ },
+ "failures": []
 }

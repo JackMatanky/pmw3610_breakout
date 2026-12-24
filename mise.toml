@@ -1,52 +1,79 @@
 # Run from this folder. Close KiCad first: kicad-cli and KiCad both write lock and history files.
+#
+# VARIANT picks the board: unset is the root board (v0.3), `VARIANT=reduced mise run check` is variants/reduced.
+# Every path below comes from it:
+#   root board          .cache/            cad/fit/            fab/
+#   variant NAME        .cache/NAME/       .cache/NAME/fit/    fab/NAME/
+# A variant carries its own spec in variants/NAME/spec.json (part values, allowed removals and additions, ESD references, part boxes).
+
+[env]
+V_NAME = "{% if env.VARIANT %}{{ env.VARIANT }}{% else %}pmw3610_breakout{% endif %}"
+V_DIR = "{% if env.VARIANT %}variants/{{ env.VARIANT }}{% else %}.{% endif %}"
+V_CACHE = "{% if env.VARIANT %}.cache/{{ env.VARIANT }}{% else %}.cache{% endif %}"
+V_FIT = "{% if env.VARIANT %}.cache/{{ env.VARIANT }}/fit{% else %}cad/fit{% endif %}"
+V_FAB = "{% if env.VARIANT %}fab/{{ env.VARIANT }}{% else %}fab{% endif %}"
+V_SPEC = "{% if env.VARIANT %}variants/{{ env.VARIANT }}/spec.json{% endif %}"
 
 [tasks.drc]
 description = "DRC with schematic parity"
-run = ["mkdir -p .cache", "kicad-cli pcb drc pmw3610_breakout.kicad_pcb -o .cache/drc.rpt --refill-zones --schematic-parity --severity-all --exit-code-violations"]
+run = ["mkdir -p $V_CACHE", "kicad-cli pcb drc $V_DIR/$V_NAME.kicad_pcb -o $V_CACHE/drc.rpt --refill-zones --schematic-parity --severity-all --exit-code-violations"]
 
 [tasks.erc]
 description = "ERC"
-run = ["mkdir -p .cache", "kicad-cli sch erc pmw3610_breakout.kicad_sch -o .cache/erc.rpt --severity-all --exit-code-violations"]
+run = ["mkdir -p $V_CACHE", "kicad-cli sch erc $V_DIR/$V_NAME.kicad_sch -o $V_CACHE/erc.rpt --severity-all --exit-code-violations"]
 
 [tasks.netlist]
-description = "Netlist diff against the SideraKB reference"
+description = "Netlist diff against the SideraKB reference, and the value check against the variant spec"
 run = [
-  "mkdir -p .cache",
-  "kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o .cache/breakout.net",
-  "python3 -I cad/netlist_diff.py .cache/breakout.net cad/sidera-netlist.txt",
+  "mkdir -p $V_CACHE",
+  "kicad-cli sch export netlist $V_DIR/$V_NAME.kicad_sch --format kicadsexpr -o $V_CACHE/breakout.net",
+  "python3 -I cad/netlist_diff.py $V_CACHE/breakout.net cad/sidera-netlist.txt $V_SPEC",
 ]
 
 [tasks.pins]
 description = "Pin audit against the PixArt datasheet"
 depends = ["netlist"]
-run = "python3 -I cad/pin_audit.py .cache/breakout.net"
+run = "python3 -I cad/pin_audit.py $V_CACHE/breakout.net $V_SPEC"
+
+[tasks.area]
+description = "Net area: outline minus the slot"
+run = "python3 -I cad/net_area.py $V_DIR/$V_NAME.kicad_pcb"
 
 [tasks.fit]
-description = "3D fit check; fails on any interference"
+description = "3D fit check; fails on any interference, a cable that does not leave the board, or a keep-out overlap"
 run = [
-  "kicad-cli pcb export step pmw3610_breakout.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step",
-  "uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py > cad/fit/fit-result.json",
+  "mkdir -p $V_FIT",
+  "kicad-cli pcb export step $V_DIR/$V_NAME.kicad_pcb --board-only --no-dnp -o $V_FIT/breakout-board.step",
+  "uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py --pcb $V_DIR/$V_NAME.kicad_pcb --board-step $V_FIT/breakout-board.step --assembly-out $V_FIT/breakout-fit-assembly.step ${V_SPEC:+--spec $V_SPEC} > $V_FIT/fit-result.json",
+]
+
+[tasks.fit-negative]
+description = "Negative test: turn J2 by 180 degrees on a temporary copy; the fit check must fail on the cable direction"
+depends = ["fit"]
+run = [
+  "mkdir -p $V_CACHE/neg",
   """python3 -I -c "
-import json, sys
-d = json.load(open('cad/fit/fit-result.json'))
-bad = [k for k, v in d.items() if k.endswith('_mm3') and v and k != 'keepout_vs_board_mm3']
-bad += ['passive_box_interference'] * bool(d['passive_box_interference'])
-bad += ['slot_max_diff_mm'] * bool(d['slot_max_diff_mm'])
-print('fit interference:', bad or 'none')
-sys.exit(1 if bad else 0)
+import os, re, sys
+s = open(os.environ['V_DIR'] + '/' + os.environ['V_NAME'] + '.kicad_pcb').read()
+a = s.rfind('\\n\\t(footprint', 0, s.index('(property \\"Reference\\" \\"J2\\"'))
+m = re.search(r'\\n\\t\\t\\(at ([-\\d.]+) ([-\\d.]+)(?: ([-\\d.]+))?\\)', s[a:])
+rot = float(m.group(3) or 0)
+new = '\\n\\t\\t(at %s %s %g)' % (m.group(1), m.group(2), (rot + 180) % 360)
+open(os.environ['V_CACHE'] + '/neg/wrong-direction.kicad_pcb', 'w').write(s[:a + m.start()] + new + s[a + m.end():])
 " """,
+  """if uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py --pcb $V_CACHE/neg/wrong-direction.kicad_pcb --board-step $V_FIT/breakout-board.step --assembly-out $V_CACHE/neg/assembly.step ${V_SPEC:+--spec $V_SPEC} > $V_CACHE/neg/fit-result.json 2> $V_CACHE/neg/fit.err; then echo 'NEGATIVE TEST FAILED: the wrong cable direction passed'; exit 1; else tail -1 $V_CACHE/neg/fit.err; echo 'negative test ok: the fit check failed on the wrong cable direction'; fi""",
 ]
 
 [tasks.check]
-description = "Run DRC, ERC, netlist diff, pin audit and fit check"
-depends = ["drc", "erc", "netlist", "pins", "fit"]
+description = "Run DRC, ERC, netlist diff, pin audit, net area and fit check"
+depends = ["drc", "erc", "netlist", "pins", "area", "fit"]
 
 [tasks.fab]
 description = "Export Gerbers, drill files and the placement file; the BOM in fab/bom.csv is kept by hand"
 run = [
-  "rm -rf .cache/fab && mkdir -p .cache/fab/gerbers",
-  "kicad-cli pcb export gerbers pmw3610_breakout.kicad_pcb --check-zones -l F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o .cache/fab/gerbers",
-  "kicad-cli pcb export drill pmw3610_breakout.kicad_pcb -o .cache/fab/gerbers/ --format excellon --excellon-separate-th --generate-map --map-format gerberx2",
-  "kicad-cli pcb export pos pmw3610_breakout.kicad_pcb --format csv --units mm --side front -o .cache/fab/pmw3610_breakout-cpl.csv",
-  "python3 -I cad/fab_sync.py .cache/fab fab",
+  "rm -rf $V_CACHE/fab && mkdir -p $V_CACHE/fab/gerbers",
+  "kicad-cli pcb export gerbers $V_DIR/$V_NAME.kicad_pcb --check-zones -l F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o $V_CACHE/fab/gerbers",
+  "kicad-cli pcb export drill $V_DIR/$V_NAME.kicad_pcb -o $V_CACHE/fab/gerbers/ --format excellon --excellon-separate-th --generate-map --map-format gerberx2",
+  "kicad-cli pcb export pos $V_DIR/$V_NAME.kicad_pcb --format csv --units mm --side front -o $V_CACHE/fab/$V_NAME-cpl.csv",
+  "python3 -I cad/fab_sync.py $V_CACHE/fab $V_FAB",
 ]

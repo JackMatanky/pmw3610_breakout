@@ -1,0 +1,227 @@
+{
+ "variant": "ref-values",
+ "description": "Every v0.3 value kept; packages shrink to 0402 where the derating study passes.",
+ "parts": {
+  "C1": {
+   "value": "3.3uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric"
+  },
+  "C2": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "C3": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "C4": {
+   "value": "100nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "C5": {
+   "value": "10nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "C6": {
+   "value": "10uF",
+   "footprint": "Capacitor_SMD:C_0805_2012Metric"
+  },
+  "C7": {
+   "value": "10nF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "C8": {
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0603_1608Metric"
+  },
+  "R1": {
+   "value": "10k",
+   "footprint": "Resistor_SMD:R_0402_1005Metric"
+  },
+  "C9": {
+   "value": "1uF",
+   "footprint": "Capacitor_SMD:C_0402_1005Metric"
+  },
+  "U1": {
+   "value": "PMW3610",
+   "footprint": "pmw3610_breakout:PMW3610_breakout"
+  },
+  "U2": {
+   "value": "TLV74318PDBVR",
+   "footprint": "Package_TO_SOT_SMD:SOT-23-5"
+  },
+  "J2": {
+   "value": "FH34SRJ-8S-0.5SH(50)",
+   "footprint": "pmw3610_breakout:HRS_FH34SRJ-8S-0.5SH_50_"
+  },
+  "D1": {
+   "value": "TPD4E02B04DQA",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  },
+  "D2": {
+   "value": "TPD4E02B04DQA",
+   "footprint": "Package_SON:USON-10_2.5x1.0mm_P0.5mm"
+  },
+  "TP4": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm"
+  },
+  "TP5": {
+   "value": "TestPoint",
+   "footprint": "TestPoint:TestPoint_Pad_D1.0mm"
+  }
+ },
+ "removed_parts": [],
+ "added_parts": [
+  "D1",
+  "D2",
+  "TP4",
+  "TP5"
+ ],
+ "esd_refs": [
+  "D1",
+  "D2"
+ ],
+ "fit": {
+  "sizes": {
+   "C1": [
+    2.0,
+    1.25,
+    1.45
+   ],
+   "C2": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "C3": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "C4": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "C5": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "C6": [
+    2.0,
+    1.25,
+    1.45
+   ],
+   "C7": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "C8": [
+    1.6,
+    0.8,
+    1.0
+   ],
+   "R1": [
+    1.0,
+    0.5,
+    0.4
+   ],
+   "C9": [
+    1.0,
+    0.5,
+    0.55
+   ],
+   "U2": [
+    2.9,
+    1.6,
+    1.3
+   ],
+   "D1": [
+    1.0,
+    2.5,
+    0.55
+   ],
+   "D2": [
+    1.0,
+    2.5,
+    0.55
+   ],
+   "TP4": [
+    1.0,
+    1.0,
+    0.1
+   ],
+   "TP5": [
+    1.0,
+    1.0,
+    0.1
+   ]
+  },
+  "keepout_vs_board_allowed_mm3": 1.57
+ },
+ "changes": [
+  {
+   "ref": "C2",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C3",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C4",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C5",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C7",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "R1",
+   "from": "v0.3 0603",
+   "to": "0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C9",
+   "from": "1uF 0603",
+   "to": "1uF 0402",
+   "kind": "package"
+  },
+  {
+   "ref": "C1, C6, C8",
+   "from": "unchanged",
+   "to": "unchanged",
+   "kind": "none"
+  },
+  {
+   "ref": "D1, D2",
+   "from": "none",
+   "to": "TPD4E02B04DQA 4-channel ESD array on the cable lines (D1: SCLK, SDIO, nCS, nRESET; D2: MOTION)",
+   "kind": "part added"
+  },
+  {
+   "ref": "TP4, TP5",
+   "from": "none",
+   "to": "test pads for VIN and +1V8",
+   "kind": "part added"
+  }
+ ]
+}

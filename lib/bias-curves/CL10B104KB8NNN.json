@@ -1,7 +1,18 @@
 {
+ "part": "CL10B104KB8NNN",
+ "source": "https://product.samsungsem.com/mlcc/CL10B104KB8NNN.do",
+ "retrieved": "2026-12-23",
+ "size_code": "0603 (1608)",
+ "temperature_characteristic": "X7R(-55 ~ +125)",
+ "nominal": "100.0nF",
+ "tolerance": "\u00b110%",
+ "rated_voltage": "50.0Vdc",
+ "tcc_worst_0_40C_percent": -0.75,
+ "tcc_source": "same page, TCC chart at 0 V bias",
  "temp_C": 25.0,
  "freq_Hz": 1000,
  "adc": 0.0,
+ "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts",
  "points_V_dC_percent": [
   [
    0.0,
@@ -567,8 +578,5 @@
    50.0,
    -62.473135030031635
   ]
- ],
- "part": "CL10B104KB8NNN",
- "source": "https://product.samsungsem.com/mlcc/CL10B104KB8NNN.do (retrieved 2026-12-23)",
- "note": "Samsung product page DCBias chart data, DeltaC in percent of nominal vs DC volts"
+ ]
 }

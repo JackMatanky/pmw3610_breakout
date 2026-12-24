@@ -3,6 +3,11 @@ that every difference is on the allowed list. Exit code 1 if anything is unliste
 
 Usage: kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o /tmp/breakout.net
        python3 -I cad/netlist_diff.py /tmp/breakout.net cad/sidera-netlist.txt > cad/netlist-diff.txt
+       python3 -I cad/netlist_diff.py NETLIST cad/sidera-netlist.txt variants/NAME/spec.json   (variant)
+
+The root board has no spec and the lists below are its spec. A variant spec (JSON) adds to them: "removed_parts" (reference parts the
+variant may drop), "added_parts" (parts only in the variant, such as ESD arrays; their pins are listed) and "parts" (expected value
+and footprint of every part, which turns on the value check). Exit code 1 on any unlisted or value difference.
 
 Nets are compared by their member pins (REF.PIN), because auto-generated net names differ. Method:
 1. Pins only in the reference / only in the breakout (parts removed, replaced, added).
@@ -11,6 +16,7 @@ Nets are compared by their member pins (REF.PIN), because auto-generated net nam
 3. Each difference is checked against the allowed lists below (the part removals and the connector swap).
 """
 
+import json
 import re
 import sys
 
@@ -65,6 +71,20 @@ def parse_ref(path):
     return nets
 
 
+def parse_comps(path):
+    s = open(path).read()
+    return {
+        r: (v, f)
+        for r, v, f in re.findall(
+            r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]*)"\)\s*(?:\(footprint "([^"]*)"\))?', s
+        )
+    }
+
+
+spec = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
+if spec:
+    REMOVED_PARTS = REMOVED_PARTS | set(spec.get("removed_parts", []))
+ADDED_PARTS = set(spec.get("added_parts", [])) if spec else set()
 breakout, ref = parse_breakout(sys.argv[1]), parse_ref(sys.argv[2])
 ref_pin_net = {p: n for n, ps in ref.items() for p in ps}
 breakout_pin_net = {p: n for n, ps in breakout.items() for p in ps}
@@ -82,7 +102,7 @@ for p in only_ref:
         unlisted.append(f"removed pin {p}")
 print("\n## Pins only in the breakout (added)")
 for p in only_breakout:
-    ok = p in ADDED_PINS
+    ok = p in ADDED_PINS or p.split(".")[0] in ADDED_PARTS
     print(
         f"- {p} (net {breakout_pin_net[p]})  [{'listed' if ok else 'UNLISTED'}]"
     )
@@ -140,12 +160,35 @@ print("\n## Parts")
 rp = {p.split(".")[0] for p in ref_pin_net}
 pp = {p.split(".")[0] for p in breakout_pin_net}
 print("only in reference:", sorted(rp - pp))
-print("only in pmw3610_breakout:", sorted(pp - rp))
+print("only in the breakout:", sorted(pp - rp))
 for r in sorted(rp - pp):
     if r not in REMOVED_PARTS:
         unlisted.append(f"part {r} missing")
 for r in sorted(pp - rp):
-    unlisted.append(f"new part {r}")
+    if r not in ADDED_PARTS:
+        unlisted.append(f"new part {r}")
+
+if spec and "parts" in spec:
+    print("\n## Values and footprints against the variant spec")
+    comps = parse_comps(sys.argv[1])
+    for r, want in sorted(spec["parts"].items()):
+        have = comps.get(r)
+        if have is None:
+            print(f"{r}: MISSING (spec {want['value']}, {want['footprint']})")
+            unlisted.append(f"value check: {r} missing")
+            continue
+        errs = []
+        if have[0] != want["value"]:
+            errs.append(f"value {have[0]!r}, spec {want['value']!r}")
+        if have[1] != want["footprint"]:
+            errs.append(f"footprint {have[1]!r}, spec {want['footprint']!r}")
+        print(f"{r}: {'DIFF ' + '; '.join(errs) if errs else 'ok'} ({have[0]}, {have[1]})")
+        unlisted += [f"value check: {r} {e}" for e in errs]
+    for r in sorted(set(comps) - set(spec["parts"]) - ADDED_PARTS):
+        if not r.startswith("H"):  # mounting holes carry no value
+            print(f"{r}: not in the spec")
+            unlisted.append(f"value check: {r} not in the spec")
+    print(f"{len(spec['parts'])} parts checked")
 
 print(f"\nUNLISTED DIFFERENCES: {len(unlisted)}")
 for u in unlisted:
