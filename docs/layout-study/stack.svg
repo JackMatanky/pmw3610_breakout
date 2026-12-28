@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="Helvetica,Arial,sans-serif">
+<rect width="760" height="330" fill="#fbfbfa"/>
+<rect x="40" y="110" width="120" height="42" fill="#2f7d4f" stroke="#14452a"/>
+<rect x="600" y="110" width="120" height="42" fill="#2f7d4f" stroke="#14452a"/>
+<rect x="169" y="34" width="421" height="76" fill="#555" stroke="#111"/>
+<text x="380" y="79" text-anchor="middle" fill="#fff" font-size="14">PMW3610 body (16.2 wide, 4.05 mm above pin ref. plane)</text>
+<rect x="297" y="115" width="166" height="109" fill="#9fc3e8" stroke="#2457c5"/>
+<text x="380" y="180" text-anchor="middle" font-size="13">LM18-LSI lens + housing</text>
+<line x1="380" y1="224" x2="380" y2="287" stroke="#b25a00" stroke-width="2"/>
+<text x="388" y="258" font-size="12" fill="#b25a00">2.2 to 2.6 mm to surface (lens ref. plane)</text>
+<line x1="40" y1="287" x2="720" y2="287" stroke="#b25a00" stroke-width="3"/>
+<text x="48" y="281" font-size="12" fill="#b25a00">navigation surface (ball)</text>
+<text x="48" y="100" font-size="12">top side: parts must clear the body</text>
+<text x="712" y="22" font-size="12" text-anchor="end" fill="#666">schematic section, not to scale (distances from the datasheets)</text>
+<text x="48" y="180" font-size="12" fill="#fff">PCB 1.6</text>
+<text x="712" y="190" font-size="12" text-anchor="end">ball side: housing envelope unknown</text>
+</svg>

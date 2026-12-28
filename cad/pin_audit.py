@@ -40,7 +40,11 @@ PADS = {
     11: ("GND", 2, {"net": "GND", "pins": ["J2.1"]}),
     12: ("CP", 2, {"pins": ["C4.1"]}),
     13: ("CN", 2, {"pins": ["C4.2"]}),
-    14: ("VDD", 2, {"net": "+1V8", "pins": ["U2.5"], "caps": ["100nF", "3.3uF"]}),
+    14: (
+        "VDD",
+        2,
+        {"net": "+1V8", "pins": ["U2.5"], "caps": ["100nF", "3.3uF"]},
+    ),
     15: ("XYLASER", 2, {"tie": [16]}),
     16: ("-VCSEL", 2, {"tie": [15]}),
 }
@@ -68,7 +72,9 @@ def parse(path):
         name = re.search(r'\(name "([^"]*)"\)', blk).group(1)
         nets[name] = {
             f"{r}.{p}"
-            for r, p in re.findall(r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', blk)
+            for r, p in re.findall(
+                r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', blk
+            )
         }
     return values, nets
 
@@ -118,22 +124,38 @@ def main(path, spec):
             + (f"  <- {'; '.join(errs)}" if errs else "")
         )
     print()
-    ref = has_cap(values, nets, pin_net[f"{U}.12"], CP_CN_CAP, pin_net[f"{U}.13"])
-    print(f"{'OK  ' if ref else 'DIFF'} CP-CN capacitor {CP_CN_CAP}: {ref} (datasheet p.5, Figure 6)")
+    ref = has_cap(
+        values, nets, pin_net[f"{U}.12"], CP_CN_CAP, pin_net[f"{U}.13"]
+    )
+    print(
+        f"{'OK  ' if ref else 'DIFF'} CP-CN capacitor {CP_CN_CAP}: {ref} (datasheet p.5, Figure 6)"
+    )
     bad += not ref
     r1 = values.get("R1")
     ok = r1 == PULLUP and "R1.1" in nets[pin_net[f"{U}.6"]]
-    print(f"{'OK  ' if ok else 'DIFF'} nRESET pull-up R1 = {r1} to VDDIO (value is the SideraKB design value, not in the datasheet)")
+    print(
+        f"{'OK  ' if ok else 'DIFF'} nRESET pull-up R1 = {r1} to VDDIO (value is the SideraKB design value, not in the datasheet)"
+    )
     bad += not ok
     for esd in spec.get("esd_refs", []):
         pins = {p: n for p, n in pin_net.items() if p.split(".")[0] == esd}
         cable = {n for p, n in pin_net.items() if re.fullmatch(r"J2\.[2-8]", p)}
-        off = {p: n for p, n in pins.items() if n not in cable | {"GND", "VIN"} and not n.startswith("unconnected-")}
+        off = {
+            p: n
+            for p, n in pins.items()
+            if n not in cable | {"GND", "VIN"}
+            and not n.startswith("unconnected-")
+        }
         ok = bool(pins) and not off
-        print(f"{'OK  ' if ok else 'DIFF'} ESD {esd}: {len(pins)} pins, nets {sorted(set(pins.values()))}" + (f"  <- off the cable lines: {off}" if off else ""))
+        print(
+            f"{'OK  ' if ok else 'DIFF'} ESD {esd}: {len(pins)} pins, nets {sorted(set(pins.values()))}"
+            + (f"  <- off the cable lines: {off}" if off else "")
+        )
         bad += not ok
     print(f"\n{len(PADS)} pads checked, {bad} differences")
     return 1 if bad else 0
 
 
-sys.exit(main(sys.argv[1], json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}))
+sys.exit(
+    main(sys.argv[1], json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {})
+)

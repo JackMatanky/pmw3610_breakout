@@ -68,6 +68,10 @@ open(os.environ['V_CACHE'] + '/neg/wrong-direction.kicad_pcb', 'w').write(s[:a +
 description = "Run DRC, ERC, netlist diff, pin audit, net area and fit check"
 depends = ["drc", "erc", "netlist", "pins", "area", "fit"]
 
+[tasks.gerber-check]
+description = "Read back the exported Gerbers and drills: copper layers, outline, slot, drill counts"
+run = "python3 -I cad/gerber_check.py $V_FAB/gerbers"
+
 [tasks.fab]
 description = "Export Gerbers, drill files and the placement file; the BOM in fab/bom.csv is kept by hand"
 run = [

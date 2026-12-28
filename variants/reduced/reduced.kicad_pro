@@ -268,7 +268,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "pmw3610_breakout.kicad_pro",
+    "filename": "reduced.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -339,8 +339,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "pmw3610_breakout.kicad_sch",
-        "name": "pmw3610_breakout",
+        "filename": "reduced.kicad_sch",
+        "name": "reduced",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

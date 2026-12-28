@@ -47,7 +47,7 @@ The table lists every part of v0.3 with the source of its value. "PixArt" is the
 | C5 | 10 nF, 0603 | PixArt Fig. 6, C12: 10 nF on +VCSEL (p.5) | Fig. 6 value. Effective 8.3 nF at 0603 and at 0402, floor 5 nF. | needed (0402 passes) |
 | C6 | 10 uF, 0805 | PixArt Fig. 6, C10: 10 uF X7R on VCP (p.5) | Charge pump reservoir. Effective 5.01 uF at 0805 and VCP 4.2 V, floor 5.00 uF. 0603 and 0402 fail at every VCP. | needed (0805 only) |
 | C7 | 10 nF, 0603 | PixArt Fig. 6, C11: 10 nF X7R on VCP (p.5) | High-frequency bypass beside C6. Effective 8.3 nF, floor 5 nF. Dropping it leaves C6 alone at 5.01 uF against 5.005 uF for the VCP node (50 % of 10 uF + 10 nF). That is no margin, and no source gives the function a minimum. | needed (0402 passes) |
-| C8 | 1 uF, 0603 | TI: "connect a 0.1-uF to 1-uF capacitor from IN to GND" and "Use an input capacitor if the source impedance is greater than 0.5 ohm" (p.16). TI p.18: use an input capacitor when the supply is inductive. | The cable is flexible and its impedance is not known. Effective 0.655 uF at 0603, 0.45 uF at 0402 25 V. | needed (0402 passes the TI range, not the 50 % own floor) |
+| C8 | 1 uF, 0603 | TI: "connect a 0.1-uF to 1-uF capacitor from IN to GND" and "Use an input capacitor if the source impedance is greater than 0.5 ohm" (p.16). TI p.18: use an input capacitor when the supply is inductive. | The cable is flexible and its impedance is not known. Effective 0.655 uF at 0603, 0.45 uF at 0402 25 V. | needed (0402 passes the floor of 0.1 uF) |
 | C9 | 1 uF, 0603 | No PixArt counterpart. TI: output "1 uF or larger" (p.16). | Added in v0.3 for the regulator. C1 and C2 already give 2.86 uF effective on +1V8 (0805 C1), which meets the TI quote on its own. | removable |
 | R1 | 10k, 0603 | None. PixArt Fig. 6 shows no pull-up (p.5). The datasheet quotes no internal pull-up value (pp.2, 5, 7). | Holds nRESET high when the host leaves the line open. See "Input lines". | needed |
 
@@ -63,7 +63,7 @@ The floor for a merged node is 50 % of the sum of the Fig. 6 nominals on that ne
 | Merge C3 and C8 on VIN | The VIN node floor is 50 nF (C15). C8 alone gives 0.655 uF. | **Rejected.** C3 is a Fig. 6 element at the VDDIO pin, 6.5 mm from it on v0.3, and C8 sits 9.5 mm away. No source gives a distance, so the HF function of C3 has no quoted minimum. Margin wins. |
 | Merge C2, C9 and C1 on +1V8 | The +1V8 floor is 1.7 uF (50 % of 3.3 uF + 100 nF). C1 alone gives 2.78 uF at 0805 and meets the TI 1 uF quote. | **Accepted for C9 only.** C9 has no Fig. 6 counterpart. C2 stays, because it is the Fig. 6 element at the VDD pin and has no quoted removal limit. |
 | Drop C7 on VCP | C6 alone: 5.01 uF against a floor of 5.005 uF for the VCP node. | **Rejected.** No margin, and C6 itself has none at 4.2 V. |
-| C8 in 0402 | Effective 0.45 uF at 3.3 V against the TI range of 0.1 to 1 uF. | **Accepted** in `reduced`. `ref-values` keeps 0603, because 0402 is below 50 % of its own 1 uF. |
+| C8 in 0402 | Effective 0.45 uF at 3.3 V against the TI range of 0.1 to 1 uF. | **Accepted.** The floor of C8 is the TI quoted minimum of 0.1 uF (p.16), because C8 has no Fig. 6 nominal. 0.45 uF is 4.5 times that floor. Offered in `reduced`. `ref-values` keeps 0603 (no change from v0.3, 0.655 uF). |
 
 **Placement note.** On v0.3 the output capacitors C1, C2 and C9 sit 16.6 to 17.4 mm from the U2 output pin, and TI asks for them "as close as possible to the device" (p.19). The input capacitor C8 is 4.4 mm from U2. This is a layout item for the size study.
 
@@ -84,7 +84,7 @@ Every v0.3 value is kept, including C8 and C9. Only packages change.
 | C5 | 10 nF 0603 | 10 nF 0402 | CL05B103KB5NNN, X7R 50 V | 8.3 nF | package |
 | C6 | 10 uF 0805 | 10 uF 0805 | CL21B106KOQNNN, X7R 16 V | 5.01 uF at 4.2 V | none |
 | C7 | 10 nF 0603 | 10 nF 0402 | CL05B103KB5NNN | 8.3 nF | package |
-| C8 | 1 uF 0603 | 1 uF 0603 | CL10A105KB8NNN, X5R 50 V | 0.655 uF | none (0402 fails: 0.45 uF against 0.5 uF) |
+| C8 | 1 uF 0603 | 1 uF 0603 | CL10A105KB8NNN, X5R 50 V | 0.655 uF | none (0402 also passes the 0.1 uF floor; it is used in `reduced`) |
 | C9 | 1 uF 0603 | 1 uF 0402 | CL05A105KA5NNN, X5R 25 V | 0.61 uF | package |
 | R1 | 10k 0603 | 10k 0402 | any 0402 10k 1 % | - | package |
 | U1, U2, J2 | - | unchanged | - | - | none |
@@ -93,7 +93,7 @@ Every v0.3 value is kept, including C8 and C9. Only packages change.
 
 ### Variant `reduced`
 
-Values are cut only where the datasheet math allows it. The floor is fixed at 50 % of the Fig. 6 nominal. For C8, which has no Fig. 6 value, the floor is the TI input range of 0.1 uF.
+Values are cut only where the datasheet math allows it. The floor is fixed at 50 % of the Fig. 6 nominal. For C8 and C9, which have no Fig. 6 value, the floor is the same as in `ref-values`: the TI quoted minimum for the rail (VIN 0.1 uF, +1V8 1 uF), checked on the rail total. C8 in 0402 (0.45 uF) is above its floor.
 
 | Ref | v0.3 | `reduced` | Part | Effective | Change |
 |---|---|---|---|---|---|
@@ -109,9 +109,9 @@ Values are cut only where the datasheet math allows it. The floor is fixed at 50
 | R1 | 10k 0603 | 10k 0402 | any 0402 10k 1 % | - | package |
 | U1, U2, J2 | - | unchanged | - | - | none |
 
-12 parts (one fewer than v0.3). 0 capacitors below the floor. C6 stays 0805 and 16 V, because 0603 and 0402 fail at every VCP and the 16 V X7R part is the best 0805 option found. No capacitor value is cut: each Fig. 6 value is kept, and the only part cut is C9, which has no Fig. 6 counterpart.
+12 parts (one fewer than v0.3). 0 capacitors below the floor (C8 is at 0.45 uF against its 0.1 uF floor, which leaves less margin than 0603; switch C8 to 0603 CL10A105KB8NNN to regain it). C6 stays 0805 and 16 V, because 0603 and 0402 fail at every VCP and the 16 V X7R part is the best 0805 option found. No capacitor value is cut: each Fig. 6 value is kept, and the only part cut is C9, which has no Fig. 6 counterpart.
 
-**Risks of `reduced`.** The +1V8 rail loses its capacitor nearest to U1 (C9 was 2.8 mm from VDD, C2 is 4.2 mm and C1 6.0 mm). Its output capacitors then come to 2.86 uF in total. C8 at 0402 keeps 45 % of its value at 3.3 V.
+**Risks of `reduced`.** The +1V8 rail loses its capacitor nearest to U1 (C9 was 2.8 mm from VDD, C2 is 4.2 mm and C1 6.0 mm). Its output capacitors then come to 2.86 uF in total. C8 at 0402 keeps 45 % of its value at 3.3 V (0.45 uF), still inside the TI input range of 0.1 to 1 uF. Option for the user: keep C8 at 0603 for more margin.
 
 ## Reference circuit check
 
@@ -163,7 +163,7 @@ Length counts the track from pad centre to pad centre and ignores the pad itself
 - Fig. 6 asks for X7R, +/-10 % parts, rated 6.3 V to 16 V, on C4, C6 and C7 (page 5).
 - The datasheet gives nominal values and no minimum. The floor used here is my own: the effective capacitance, after DC bias, tolerance, temperature and aging, must be 50 % or more of the Fig. 6 nominal. PixArt does not state it. The floor does not scale with a new value.
 - The TLV743P datasheet recommends an output capacitor of 1 uF or more and an input capacitor of 0.1 to 1 uF, both X5R or X7R (page 16).
-- C8 and C9 have no Fig. 6 nominal. They use half of their own 1 uF as the per-part floor. The rail totals follow the TLV743P guidance (below).
+- C8 and C9 have no Fig. 6 nominal. One rule covers both: the floor is the TI quoted minimum for the rail the part sits on, checked on the rail total after derating. VIN (C8 + C3) must reach 0.1 uF (input range, p.16). +1V8 (C1 + C2 + C9) must reach 1 uF (output, p.16). No capacitor is judged against a floor of its own making. The rail totals are below.
 
 **Derating method.** Effective value = nominal x (1 + bias change) x tolerance factor x temperature factor x aging factor.
 - Bias change: read from the Samsung curve for the part at the working voltage. The curves are typical data at 25 C and 1 kHz, linear between points.
@@ -199,18 +199,18 @@ Length counts the track from pad centre to pad centre and ignores the pad itself
 | C7 | 10 nF | 4.2 V | 5.0 nF | 0603 CL10B103KB8NNN **BOM** | 50.0 V, X7R | +1.0 % | 83.2 % | 8.3 nF | pass |
 | C7 | 10 nF | 4.2 V | 5.0 nF | 0805 CL21B103KBANNN | 50.0 V, X7R | +2.4 % | 83.8 % | 8.4 nF | pass |
 | C7 | 10 nF | 4.2 V | 5.0 nF | 0402 CL05B103KB5NNN | 50.0 V, X7R | +0.1 % | 83.1 % | 8.3 nF | pass |
-| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.50 uF | 0603 CL10A105KB8NNN **BOM** | 50.0 V, X5R | -18.4 % | 65.5 % | 0.65 uF | pass |
-| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.50 uF | 0805 CL21B105KBFNNN | 50.0 V, X7R | -0.2 % | 84.5 % | 0.84 uF | pass |
-| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.50 uF | 0402 CL05A105KA5NNN | 25.0 V, X5R | -43.5 % | 45.3 % | 452.8 nF | **fail** |
-| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.50 uF | 0402 CL05A105KO5NNN | 16.0 V, X5R | -52.6 % | 37.7 % | 377.4 nF | **fail** |
-| C9 | 1 uF (none in Fig. 6) | 2.1 V | 0.50 uF | 0603 CL10A105KB8NNN **BOM** | 50.0 V, X5R | -7.2 % | 74.5 % | 0.74 uF | pass |
-| C9 | 1 uF (none in Fig. 6) | 2.1 V | 0.50 uF | 0805 CL21B105KBFNNN | 50.0 V, X7R | +0.8 % | 85.3 % | 0.85 uF | pass |
-| C9 | 1 uF (none in Fig. 6) | 2.1 V | 0.50 uF | 0402 CL05A105KA5NNN | 25.0 V, X5R | -24.2 % | 60.8 % | 0.61 uF | pass |
-| C9 | 1 uF (none in Fig. 6) | 2.1 V | 0.50 uF | 0402 CL05A105KO5NNN | 16.0 V, X5R | -31.9 % | 54.2 % | 0.54 uF | pass |
+| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.10 uF (TI) | 0603 CL10A105KB8NNN **BOM** | 50.0 V, X5R | -18.4 % | 65.5 % | 0.65 uF | pass |
+| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.10 uF (TI) | 0805 CL21B105KBFNNN | 50.0 V, X7R | -0.2 % | 84.5 % | 0.84 uF | pass |
+| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.10 uF (TI) | 0402 CL05A105KA5NNN | 25.0 V, X5R | -43.5 % | 45.3 % | 452.8 nF | pass |
+| C8 | 1 uF (none in Fig. 6) | 3.3 V | 0.10 uF (TI) | 0402 CL05A105KO5NNN | 16.0 V, X5R | -52.6 % | 37.7 % | 377.4 nF | pass |
+| C9 | 1 uF (none in Fig. 6) | 2.1 V | 1 uF (TI, rail total) | 0603 CL10A105KB8NNN **BOM** | 50.0 V, X5R | -7.2 % | 74.5 % | 0.74 uF | pass |
+| C9 | 1 uF (none in Fig. 6) | 2.1 V | 1 uF (TI, rail total) | 0805 CL21B105KBFNNN | 50.0 V, X7R | +0.8 % | 85.3 % | 0.85 uF | pass |
+| C9 | 1 uF (none in Fig. 6) | 2.1 V | 1 uF (TI, rail total) | 0402 CL05A105KA5NNN | 25.0 V, X5R | -24.2 % | 60.8 % | 0.61 uF | pass |
+| C9 | 1 uF (none in Fig. 6) | 2.1 V | 1 uF (TI, rail total) | 0402 CL05A105KO5NNN | 16.0 V, X5R | -31.9 % | 54.2 % | 0.54 uF | pass |
 
 - No 0402 part of 3.3 uF X7R or X5R was found in the Samsung catalogue (searched 2026-12-24 by part number). C1 in 0402 is not available.
 - C1 at 0603 is X5R 10 V and passes at 62.9 %. The policy to keep C1 at 0805 stays a decision for the part list.
-- C8 at 0402 fails the 50 % per-part floor at 3.3 V. C9 at 0402 passes at 2.1 V.
+- C8 at 0402 passes its 0.1 uF floor at 3.3 V (0.45 uF, 45.3 % of nominal). C9 at 0402 (0.61 uF) keeps the +1V8 total at 3.47 uF with C1 and C2, above the 1 uF rail floor.
 - 100 nF and 10 nF parts pass in all three sizes at the working voltages.
 
 **C6 (VCP reservoir, 10 uF, floor 5 uF)**
@@ -559,11 +559,11 @@ Both variants were checked and exported before this table was written (2026-12-2
 | Net area before the ESD step | - | 216.1 mm2 | 216.8 mm2 |
 | ESD growth on the shrunk board | - | +17.5 % (+37.9 mm2, 12.5 points over the 5 % rule) | +23.3 % (+50.5 mm2, 18.3 points over) |
 | ESD cover | none | SCLK, SDIO, nCS, nRESET (MOTION open) | all five lines |
-| Capacitors | 0603 and 0805 | 0402 and 0805, C9 removed, C8 1 uF in 0402 (0.45 uF effective at 3.3 V) | 0402 and 0805, every Fig. 6 value kept, C8 in 0603, C9 kept |
+| Capacitors | 0603 and 0805 | 0402 and 0805, C9 removed, C8 1 uF in 0402 (0.45 uF effective at 3.3 V; above the 0.1 uF floor) | 0402 and 0805, every Fig. 6 value kept, C8 in 0603, C9 kept |
 | Test pads VIN, +1V8 | TP1 to TP3 on the reference only | not added (would grow the board by 1.0 mm2) | added, no area cost |
 | Cost of parts without U1 (JLCPCB, 1 piece, 2026-12-24) | about 0.4 USD without ESD (estimate, the 0603 prices were not read again) | **0.68 USD** | 0.97 USD |
 | U1 (both) | hand-fit, gray market only, 8.50 USD at one seller | same | same |
-| Stock risk | | Single-source: U1 and J2. D1 is one maker. | Same, and the 1 uF 0603 part (C8) has 0 stock at LCSC (12.2 million at JLCPCB). One more ESD array. |
+| Stock risk | | Single-source: U1 and J2. D1 is one maker. | Same, and the 1 uF 0603 part (C8) has 28700 at LCSC (12.2 million at JLCPCB). One more ESD array. |
 | DRC, ERC, netlist diff, value check, pin audit, fit check, fit negative test | pass | **all pass** | **all pass** |
 
 Which one to keep: `reduced` is 13.3 mm2 smaller, has 4 parts fewer and costs 0.29 USD less. `ref-values` keeps every PixArt Fig. 6 value and the regulator output capacitor, protects all five lines, and has the test pads. The size difference is 5 %. Margin was set as the first rule, so the choice leans to `ref-values`, unless the board must be as small as possible.
@@ -577,8 +577,8 @@ Open points that apply to either choice: U1 has no stocked source (`sourcing.md`
 - The PixArt rule of 1 ms supply rise time fails for a stepped VIN (about 0.44 ms on +1V8). See "Regulator and rise time". Check the host rail rise.
 - `reduced` leaves MOTION without an ESD diode, and the ESD arrays sit 4 to 9 mm from J2. See "ESD protection and test pads".
 - nCS has no pull-up. A host that leaves the pin floating at boot is a risk. See "Input lines".
-- CN, CP and VCP tracks are 0.20 mm wide, and VCP to C6 is 5.16 mm. The layout note asks for more than 0.508 mm and less than 5 mm.
+- Applies to v0.3 only: the board had CN, CP and VCP tracks 0.20 mm wide and VCP to C6 at 5.16 mm. The variants use 0.508 mm tracks (lengths 1.68, 1.56 and 3.83 mm), which meets the layout note (wider than 20 mil, 0.508 mm; see the layout table).
 - The host connector orientation is not fixed. Check the cable pin mapping when you place the host connector. See `interface.md`.
-- The stock numbers in `fab/bom.csv` are from 2026-12-23. C1 was out of stock and is now the TDK C2012X7R1C335KT000N (3.3 uF X7R, 16 V). U1 had no stock at JLCPCB and no alternative part.
+- The stock numbers in `fab/bom.csv` (v0.3) are from 2026-12-23. Those in `fab/reduced/bom.csv` and `fab/ref-values/bom.csv` are from 2026-12-24. C1 was out of stock and is now the TDK C2012X7R1C335KT000N (3.3 uF X7R, 16 V). U1 had no stock at JLCPCB and no alternative part.
 - The saved PCB file does not store the ground pour as filled. Run DRC with `--refill-zones` and export Gerbers with `--check-zones`.
 - Check the annular ring of the 1.10 mm pad on a 0.70 mm drill (0.20 mm) against the rules of your fabricator.

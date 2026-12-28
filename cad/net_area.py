@@ -33,15 +33,21 @@ def block_at(text, start):
 
 def items(text):
     """Yield (kind, block, footprint transform) for every Edge.Cuts graphic."""
-    for m in re.finditer(r"\n\t\((gr_line|gr_arc|gr_rect|gr_circle|footprint)\b", text):
+    for m in re.finditer(
+        r"\n\t\((gr_line|gr_arc|gr_rect|gr_circle|footprint)\b", text
+    ):
         top = block_at(text, text.index("(", m.start()))
         if m.group(1) != "footprint":
             if '(layer "Edge.Cuts")' in top:
                 yield m.group(1), top, None
             continue
         at = re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", top)
+        if at is None:
+            continue
         xf = (float(at.group(1)), float(at.group(2)), float(at.group(3) or 0))
-        for g in re.finditer(r"\n\t\t\((fp_line|fp_arc|fp_rect|fp_circle)\b", top):
+        for g in re.finditer(
+            r"\n\t\t\((fp_line|fp_arc|fp_rect|fp_circle)\b", top
+        ):
             blk = block_at(top, top.index("(", g.start()))
             if '(layer "Edge.Cuts")' in blk:
                 yield g.group(1), blk, xf
@@ -51,7 +57,9 @@ def move(p, xf):
     if xf is None:
         return p
     x0, y0, rot = xf
-    r = math.radians(rot)  # KiCad angles are counter-clockwise on screen, Y down
+    r = math.radians(
+        rot
+    )  # KiCad angles are counter-clockwise on screen, Y down
     c, s = math.cos(r), math.sin(r)
     return (x0 + p[0] * c + p[1] * s, y0 - p[0] * s + p[1] * c)
 
@@ -81,7 +89,10 @@ def arc_points(start, mid, end):
     sweep = ccw(a0, a1) if ccw(a0, am) < ccw(a0, a1) else -ccw(a1, a0)
     n = max(2, int(abs(sweep) / two_pi * STEPS))
     return [
-        (ux + r * math.cos(a0 + sweep * i / n), uy + r * math.sin(a0 + sweep * i / n))
+        (
+            ux + r * math.cos(a0 + sweep * i / n),
+            uy + r * math.sin(a0 + sweep * i / n),
+        )
         for i in range(n + 1)
     ]
 
@@ -160,7 +171,12 @@ def inside(pt, poly):
 
 
 def net_area(path):
-    lines, loops = segments(open(path).read())
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError as err:
+        raise SystemExit(f"cannot read {path}: {err}")
+    lines, loops = segments(text)
     loops += chain(lines)
     if not loops:
         raise SystemExit("no closed Edge.Cuts outline in " + path)
@@ -173,7 +189,10 @@ def net_area(path):
         "slot_and_cutout_mm2": round(sum(area(h) for h in holes), 3),
         "net_mm2": round(area(outline) - sum(area(h) for h in holes), 1),
         "box_mm2": round((max(xs) - min(xs)) * (max(ys) - min(ys)), 1),
-        "box_size_mm": [round(max(xs) - min(xs), 3), round(max(ys) - min(ys), 3)],
+        "box_size_mm": [
+            round(max(xs) - min(xs), 3),
+            round(max(ys) - min(ys), 3),
+        ],
         "cutouts": len(holes),
     }
 

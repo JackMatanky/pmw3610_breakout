@@ -54,13 +54,13 @@ The DRC result is 0 violations with these rules, 0 unconnected items and 0 schem
 
 **Margin.** The 0.20 mm annular ring on the sensor pads meets the JLCPCB limit but not its 0.25 mm recommendation. A 1.20 mm pad on the same drill would give 0.25 mm. That change needs a new footprint and a new route, so I left it.
 
-**Gerber check (2026-12-23).** `mise run fab` output read back: 2 copper layers (F.Cu L1, B.Cu L2), an Edge.Cuts slot of 16.96 x 8.60 mm inside the outline, and drills of 0.30 mm (9 vias), 0.70 mm (16 sensor pads) and 2.2 mm (2 non-plated holes).
+**Gerber check (2026-12-23).** `mise run fab` output read back (repeat it with `mise run gerber-check`, or `VARIANT=<name> mise run gerber-check`): 2 copper layers (F.Cu L1, B.Cu L2), an Edge.Cuts slot of 16.96 x 8.60 mm inside the outline, and drills of 0.30 mm (9 vias), 0.70 mm (16 sensor pads) and 2.2 mm (2 non-plated holes).
 
 ## Variant fab files
 
 The two variant boards have their own fab files: `fab/reduced/` and `fab/ref-values/` (Gerbers, drill files, placement file and `bom.csv`). Make them with `VARIANT=<name> mise run fab`. Both were checked (`VARIANT=<name> mise run check`: DRC, ERC, netlist diff, pin audit, net area, fit check) and exported on 2026-12-24, and nothing was uploaded to any fab website.
 
-**Gerber and drill read-back against the fab limits above (2026-12-24):**
+**Gerber and drill read-back against the fab limits above (2026-12-24, made with `VARIANT=<name> mise run gerber-check`, which runs `cad/gerber_check.py`):**
 
 | | `reduced` | `ref-values` | Limit |
 |---|---|---|---|
@@ -74,15 +74,19 @@ The two variant boards have their own fab files: `fab/reduced/` and `fab/ref-val
 
 The 0402 parts need a 0.1 mm stencil with 1:1 openings, and they are fine for JLCPCB assembly. The layout rules keep 0.5 mm around each 0402 pad edge for hand soldering. U1 is not assembled by the fab.
 
+**Before a JLCPCB assembly upload.** Each variant `bom.csv` and `*-cpl.csv` also lists U1, and the `ref-values` BOM lists the test pads TP4 and TP5. None of these is assembled: U1 is hand-fitted and has 0 stock at LCSC and JLCPCB (C42442560), and the test pads are bare copper. Delete the U1 row from the BOM and the CPL, and the TP row from the BOM, before you upload. The Notes column of those rows says the same.
+
 ## Stencil
 
 Use a 0.1 mm stencil. Hirose recommends it (datasheet page 8). The Hirose pads need 0.25 mm openings for the 0.3 mm FFC pads. Keep the openings 1:1 for 0603 and 0805 parts. The through-hole sensor has no paste.
 
 ## BOM notes
 
-- The BOM has 9 lines. Each line has a manufacturer part number and an LCSC part number. JLCPCB assembly uses the same numbers.
-- No passive is smaller than 0603. C1 and C6 are 0805. The rest are 0603.
-- I looked up the LCSC numbers and the stock on 2026-12-23 with the JLCPCB parts search. C1 had 0 stock (`CL21B335KPFNNNE`, C159775). I replaced it with the TDK `C2012X7R1C335KT000N` (C342839, 9837 in stock): the same 3.3 uF X7R in 0805, rated 16 V instead of 10 V. The Samsung bias curve in `lib/bias-curves` does not cover the TDK part. U1 (`PMW3610DM-SUDU`, C42442560) has 0 stock and JLCPCB lists no other PMW3610. U1 is hand-soldered, so it is not part of JLCPCB assembly: buy it from a PixArt distributor.
+These notes describe the v0.3 board (`fab/bom.csv`). The variants differ: their BOMs have 10 lines (`reduced`) and 12 lines (`ref-values`, which includes the TP4 and TP5 test pads), and use 0402 passives for C2 to C5, C7 and the 1 uF part, with C1 and C6 in 0805. `ref-values` keeps C8 in 0603. The variant BOMs carry stock dates of 2026-12-24.
+
+- The v0.3 BOM has 9 lines. Each line has a manufacturer part number and an LCSC part number. JLCPCB assembly uses the same numbers.
+- In v0.3 no passive is smaller than 0603. C1 and C6 are 0805. The rest are 0603.
+- For v0.3 I looked up the LCSC numbers and the stock on 2026-12-23 with the JLCPCB parts search. C1 had 0 stock (`CL21B335KPFNNNE`, C159775). I replaced it with the TDK `C2012X7R1C335KT000N` (C342839, 9837 in stock): the same 3.3 uF X7R in 0805, rated 16 V instead of 10 V. The Samsung bias curve in `lib/bias-curves` does not cover the TDK part. U1 (`PMW3610DM-SUDU`, C42442560) has 0 stock and JLCPCB lists no other PMW3610. U1 is hand-soldered, so it is not part of JLCPCB assembly: buy it from a PixArt distributor.
 - The schematic fields `MFR. Part #` and `JLCPCB Part #` carry the same numbers as the BOM.
 - The orderable Samsung parts add a packaging letter to the numbers in `design.md`: `...NNNC` for 0603 and `...NNNE` for 0805.
 - Capacitor choice and bias derating are in `design.md`.
@@ -90,12 +94,12 @@ Use a 0.1 mm stencil. Hirose recommends it (datasheet page 8). The Hirose pads n
 
 ## Hand-assembly check
 
-I checked this against the layout and the fit results in `design.md`. Nobody has built the board.
+I checked this against the layout and the fit results in `design.md`. Nobody has built the board. The distances below are for v0.3. In both final variants the fit check gives 1.10 mm as the closest passive to the sensor and 2.60 mm to the lens. Order and method are the same.
 
-- **Hot air.** All SMD parts are on the top side. The closest part to the sensor is 1.17 mm away, and the lens is 2.67 mm from the nearest passive. Use a nozzle of 5 mm or less and keep it away from the sensor if the sensor is already fitted. Better: reflow before the sensor goes in, as in the order below.
+- **Hot air.** All SMD parts are on the top side. In v0.3 the closest part to the sensor is 1.17 mm away, and the lens is 2.67 mm from the nearest passive. Use a nozzle of 5 mm or less and keep it away from the sensor if the sensor is already fitted. Better: reflow before the sensor goes in, as in the order below.
 - **Soldering U1.** The 16 leads are on the bottom. The slot and the lens sit between the two lead rows, so the bottom side is open for an iron. Nothing is on the bottom side.
 - **Order of parts.** Paste and reflow the SMD parts first (U2, J2, C1 to C9, R1). Solder U1 second. Fit the lens third, then the cable. The sensor takes one heat cycle only.
-- **Tallest part.** The fit check models C1 and C6 (0805) at 1.45 mm and U2 at 1.3 mm. J2 is 1.0 mm. The lens reference plane is 5.00 mm below the PCB top, so none of these parts touches the lens. The closest passive to the sensor is 1.17 mm away.
+- **Tallest part.** The fit check models C1 and C6 (0805) at 1.45 mm and U2 at 1.3 mm. J2 is 1.0 mm. The lens reference plane is 5.00 mm below the PCB top, so none of these parts touches the lens. In v0.3 the closest passive to the sensor is 1.17 mm away (1.10 mm in the variants).
 - **Cable.** Open the actuator no more than vertical. A flat swing touches the sensor (`design.md`, 3D fit check).
 - **Hirose pads.** The pitch is 0.5 mm with a 0.2 mm gap and a 0.10 mm mask web. Inspect J2 for bridges under magnification after reflow.
 

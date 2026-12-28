@@ -57,7 +57,7 @@ Conclusion: no substitute fits the PMW3610 slot and the LM18-LSI lens. The only 
 
 | Role | Part | Maker | LCSC / JLCPCB number | Stock | Price | Checked | Fit |
 |---|---|---|---|---|---|---|---|
-| On the board | TLV74318PDBVR | Texas Instruments | C485152 | 13390 (LCSC), 14869 (JLCPCB parts search). `fab/bom.csv` had 21923 on 2026-12-23, so stock fell by about 40 % in one day. | 0.0877 USD at 5 (LCSC), 0.087 USD at 1 (JLCPCB) | 2026-12-24 | - |
+| On the board | TLV74318PDBVR | Texas Instruments | C485152 | 13210 (LCSC, read again live), 14869 (JLCPCB parts search). `fab/bom.csv` had 21923 on 2026-12-23, so stock fell by about 40 % in one day. | 0.0877 USD at 5 (LCSC), 0.087 USD at 1 (JLCPCB) | 2026-12-24 | - |
 | Same family, same pins | TLV75518PDBVR | Texas Instruments | C2877863 | 3 | 0.2016 USD at 1 | 2026-12-24 | Pin-compatible: the DBV pin table of the TLV755P datasheet gives IN 1, GND 2, EN 3, NC 4, OUT 5, the same as the TLV743P. It needs 1 uF or more on IN and OUT (1 to 200 uF output). Start-up is 550 us typical, so it does not fix the rise-time rule either. Stock is 3, so it is not a real alternative today. |
 | **Second source, other maker, same pins** | AP2112K-1.8TRG1 | Diodes Incorporated | C176944 | 10365 | 0.1764 USD at 1, 0.1362 at 50 | 2026-12-24 | Pin-compatible in SOT-25: VIN 1, GND 2, EN 3, NC 4, VOUT 5 (datasheet DS39724 Rev. 2-2, pin table). 600 mA, 1.8 V, accuracy +/-1.5 %, VIN 2.5 to 6.0 V, so it covers VIN 3.0 to 3.3 V. It asks for 1 uF X5R or X7R at the input and output. Its start-up time is 20 us typical with no load (datasheet electrical tables), much faster than the TLV74318 (about 440 us to 1.8 V). The 1 ms supply rise rule of the sensor would fail by a wider margin with a stepped VIN, so the rise time must be measured on the host before you use it. |
 | Clone of the TI part | TLV74318PDBVR-MS (MSKSEMI), TLV74318PDBVR-TP (TECH PUBLIC) | third-party | C30197477, C49451992 | 1470, 2613 | 0.0933 and 0.0411 USD at 1 | 2026-12-24 | Same name and footprint. Parameters not compared with the TI datasheet. Use only after testing. |
@@ -69,8 +69,8 @@ Source status for U2: **two sources** (TI, and Diodes as the pin-compatible alte
 
 | Role | Part | Maker | LCSC number | Stock | Price | Checked | Fit |
 |---|---|---|---|---|---|---|---|
-| On the board | FH34SRJ-8S-0.5SH(50) | Hirose | C88372 | 30300 (LCSC), 30404 (JLCPCB parts search). `fab/bom.csv` had 31381 on 2026-12-23. | 0.1254 USD at 5 (LCSC), 0.1236 USD at 1 (JLCPCB) | 2026-12-24 | - |
-| Same part, trial reel | FH34SRJ-8S-0.5SH(99) | Hirose | C5741854 | 0 | 2.8524 USD at 1 | 2026-12-24 | Same connector and the same footprint drawing (CL0580-1231-8). The Hirose ordering code `The Hirose ordering code `(99)` means a trial reel of 500 pieces, `(50)` the standard reel of 5000 (datasheet, ordering section). It is only a second package of the same part, not a second maker. Stock 0 at LCSC. |
+| On the board | FH34SRJ-8S-0.5SH(50) | Hirose | C88372 | 30230 (LCSC, live recheck; first reading 30300), 30404 (JLCPCB parts search). `fab/bom.csv` had 31381 on 2026-12-23. | 0.1254 USD at 5 (LCSC), 0.1236 USD at 1 (JLCPCB) | 2026-12-24 | - |
+| Same part, trial reel | FH34SRJ-8S-0.5SH(99) | Hirose | C5741854 | 0 | 2.8524 USD at 1 | 2026-12-24 | Same connector and the same footprint drawing (CL0580-1231-8). In the Hirose ordering code, `(99)` means a trial reel of 500 pieces and `(50)` the standard reel of 5000 (datasheet, ordering section). It is only a second package of the same part, not a second maker. Stock 0 at LCSC. |
 | **Other maker, needs a new footprint** | AFC01-S08FCA-00 | Jushuo | C262657 | 52200 | 0.1349 USD at 1 | 2026-12-24 | It is the connector of the SideraKB reference board. 8 ways at 0.5 mm. The pads differ from the Hirose land pattern, so the footprint, the keep-out and the fit check must be redone. The actuator type and the contact side are not checked. |
 | Other maker, needs a new footprint | FPC-05F-8PH20 | Xunpu | C2856797 | 21198 | 0.1158 USD at 1 | 2026-12-24 | Same note. |
 | Other maker, needs a new footprint | FH12-8S-0.5SH(55) | Hirose | C597995 | 2893 | 0.4043 USD at 1 | 2026-12-24 | A flip-lock connector of a different family. The land pattern and height differ. |
@@ -79,7 +79,7 @@ Source status for J2: **single source for a drop-in part.** The Hirose trial ree
 
 ## Passives and ESD arrays
 
-Stock and price were read from the JLCPCB parts search and the LCSC product pages on **2026-12-24**. LCSC and JLCPCB keep separate counts: C15195 (10 nF) and C15849 (1 uF, 0603) show 0 at LCSC and millions at JLCPCB. JLCPCB assembly draws on its own count, so the JLCPCB figure is the one that matters for assembled boards. `fab/reduced/bom.csv` and `fab/ref-values/bom.csv` hold every line with both counts.
+Stock and price were read from the JLCPCB parts search and the LCSC product pages on **2026-12-24**. LCSC and JLCPCB keep separate counts: C15195 (10 nF) shows 0 at LCSC and millions at JLCPCB. C15849 (1 uF, 0603) showed 0 at LCSC on the first read but 28700 when I read the page again (see "Live recheck"); JLCPCB shows millions. JLCPCB assembly draws on its own count, so the JLCPCB figure is the one that matters for assembled boards. `fab/reduced/bom.csv` and `fab/ref-values/bom.csv` hold every line with both counts.
 
 | Part (used on) | On the board | Second source (other maker) | Status |
 |---|---|---|---|
@@ -88,15 +88,32 @@ Stock and price were read from the JLCPCB parts search and the LCSC product page
 | 10 nF X7R 0402 (C5, C7) | Samsung CL05B103KB5NNNC, C15195, 4140860 (LCSC 0) | Murata GRM155R71H103KA88D, C77019, 1098570 | Two makers. |
 | 10 uF X7R 0805 (C6) | Samsung CL21B106KOQNNNE, C95841, 555223 | Murata GRM21BZ71C106KE15L, C162430, 20292 | Two makers, **alternate not verified**: C6 has no capacitance margin, so a substitute needs its own bias curve. |
 | 1 uF X5R 0402 (C8 in `reduced`, C9 in `ref-values`) | Samsung CL05A105KA5NNNC, C16193167, 31696 | Murata GRM155R61E105KA12D, C77009, 581426 | Two makers. |
-| 1 uF X5R 0603 (C8 in `ref-values`) | Samsung CL10A105KB8NNNC, C15849, 12245684 (LCSC 0) | Murata GRM188R61H105KAALD, C77386, 35084 | Two makers. |
+| 1 uF X5R 0603 (C8 in `ref-values`) | Samsung CL10A105KB8NNNC, C15849, 12245684 | Murata GRM188R61H105KAALD, C77386, 35084 | Two makers. |
 | 10k 1 % 0402 (R1) | Uni-Royal 0402WGF1002TCE, C25744, 37267909 | Yageo RC0402FR-0710KL, C60490, 12037113 | Two makers. |
 | TPD4E02B04DQAR (D1, D2) | Texas Instruments, C106794, 103682 | Clones with the same footprint: ElecSuper TPD4E02B04DQAR-ES, C19725116, 8581. TECH PUBLIC TPD4E02B04DQAR-TP, C2841426, 35909. Not compared with the TI datasheet. TI TPD4E05U06DQAR, C138714, 40790: same footprint, other electrical values (5.5 V stand-off, 14 V clamp). | One maker for the specified part. Clones and a TI alternate exist. |
 
 **Single-source parts** (no drop-in part from another maker): U1 (gray market only), J2 (other makers need a new footprint), and D1 and D2 if you insist on the TI part. U2 has the Diodes alternate, which needs a rise-time check on the host.
+
+## Live recheck
+
+On 2026-12-24 I fetched the LCSC product pages again (`https://www.lcsc.com/product-detail/<C-number>.html`, first `stockNumber` and the price ladder in the page data) for eight parts. The JLCPCB counts were not read again and keep their first reading.
+
+| Part | LCSC number | LCSC stock now | LCSC price now | Earlier figure | Result |
+|---|---|---|---|---|---|
+| TLV74318PDBVR (U2) | C485152 | 13210 | 0.0877 USD at 5 | 13390 in this file, 13210 in the BOMs | Moved by 1.3 % (13390 to 13210). The BOMs match the live read. |
+| FH34SRJ-8S-0.5SH(50) (J2) | C88372 | 30230 | 0.1254 USD at 5 | 30300 | Stock moved by 70. The BOMs now carry 30230. |
+| CL05B103KB5NNNC (C5, C7) | C15195 | 0 | 0.0029 USD at 100 | 0 | Confirmed. |
+| CL10A105KB8NNNC (C8 in `ref-values`) | C15849 | 28700 | 0.0087 USD at 50 | 0 | **Changed.** LCSC has stock now. `fab/ref-values/bom.csv` is updated. |
+| AP2112K-1.8TRG1 (U2 alternate) | C176944 | 9095 | 0.1786 USD at 5 | 10365 (JLCPCB count), 0.1764 USD at 1 | Not a recheck of the same quantity: 9095 is an LCSC count and 10365 a JLCPCB count (12 % apart). Not a conflict. |
+| TPD4E02B04DQAR (D1, D2) | C106794 | 99535 | 0.2894 USD at 5 | 99535 | Confirmed. |
+| PMW3610DM-SUDU (U1) | C42442560 | 0 | 1.6627 USD at 1 | 0 | Confirmed. |
+| C2012X7R1C335KT000N (C1) | C342839 | 9730 | 0.1134 USD at 5 | 9730 | Confirmed. |
+
+Of the eight LCSC stock figures, five matched exactly, two moved by under 1.5 % (U2 by 1.3 %, J2 by 0.2 %), and the AP2112K row compares an LCSC count with a JLCPCB count, so it is no like-for-like check. Stock of C15849 changed from 0 to 28700. LCSC and JLCPCB prices in the BOM are the JLCPCB 1-piece prices, so the LCSC ladder steps above are not directly comparable.
 
 ## Open items
 
 - Get a written quote from ICStop for U1 with quantity and date code. Only one seller (Lectronz) gives a price and a quantity.
 - Read the PAW3395 datasheet if a substitute is ever wanted. PixArt's site did not load on 2026-12-24.
 - Measure the +1V8 rise time with the Diodes regulator before you rely on it as a second source. Its 20 us start-up is faster than the TI part.
-- Check the saved bias curves for any capacitor alternate before you use it. Only the Samsung and TDK curves are in `lib/bias-curves/`.
+- Check the saved bias curves for any capacitor alternate before you use it. Only Samsung curves are in `lib/bias-curves/`; there is no TDK file. The board C1 (TDK C2012X7R1C335KT000N) was checked only against the Samsung 10 V stand-in curve (see `design.md`, Capacitors).

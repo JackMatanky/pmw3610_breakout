@@ -23,18 +23,29 @@ import re
 import sys
 from pathlib import Path
 
-import cadquery as cq
+import cadquery as cq  # type: ignore  # installed per run by `uv run --with cadquery`
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "lib"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--pcb", default=str(ROOT / "pmw3610_breakout.kicad_pcb"))
-ap.add_argument("--board-step", default=str(ROOT / "cad/fit/breakout-board.step"))
+ap.add_argument(
+    "--board-step", default=str(ROOT / "cad/fit/breakout-board.step")
+)
 ap.add_argument("--spec")
-ap.add_argument("--assembly-out", default=str(ROOT / "cad/fit/breakout-fit-assembly.step"))
+ap.add_argument(
+    "--assembly-out", default=str(ROOT / "cad/fit/breakout-fit-assembly.step")
+)
 args = ap.parse_args()
-spec = json.load(open(args.spec))["fit"] if args.spec else {}
+spec = {}
+if args.spec:
+    try:
+        spec = json.loads(Path(args.spec).read_text())["fit"]
+    except (OSError, ValueError, KeyError) as err:
+        raise SystemExit(
+            f"cannot read the fit spec {args.spec}: {err}"
+        ) from err
 
 
 def load(p):
@@ -69,9 +80,13 @@ res = {}
 # --- placement: read every footprint (x, y, rot) from the board file, relative to U1 (KiCad frame, Y down)
 pcb_text = Path(args.pcb).read_text()
 place = {}
+back = set()  # parts on the ball side (B.Cu): their boxes hang below the board
 for blk in pcb_text.split("\n\t(footprint ")[1:]:
     ref_m = re.search(r'\(property "Reference" "([^"]+)"', blk)
     at_m = re.search(r"\(at ([-\d.]+) ([-\d.]+)(?: ([-\d.]+))?\)", blk)
+    lay_m = re.search(r'\(layer "([^"]+)"\)', blk)
+    if ref_m and at_m and lay_m and lay_m.group(1) == "B.Cu":
+        back.add(ref_m.group(1))
     if ref_m and at_m:
         place[ref_m.group(1)] = (
             float(at_m.group(1)),
@@ -180,11 +195,11 @@ probe = [
     for i in range(int((cb0.ymax - cb0.ymin) / 0.05) + 1)
 ]
 first, last = probe.index(True), len(probe) - 1 - probe[::-1].index(True)
-local_open = (
-    +1 if (len(probe) - 1 - last) > 5 else (-1 if first > 5 else 0)
-)
+local_open = +1 if (len(probe) - 1 - last) > 5 else (-1 if first > 5 else 0)
 if local_open == 0:
-    raise SystemExit("cannot find the cable slot direction of the connector model")
+    raise SystemExit(
+        "cannot find the cable slot direction of the connector model"
+    )
 # The cable frame has the cable leaving along +Y. It is the connector frame turned by 180 degrees if the model opens toward -Y.
 # World cable direction = cable-frame +Y turned by (J2 rotation + that turn), counter-clockwise in the CAD frame.
 frame_rot = rot + (0 if local_open == 1 else 180)
@@ -199,7 +214,10 @@ def at_cable(wp):
 res["j2_rotation_deg"] = rot
 res["cable_direction_xy"] = [round(dx, 3), round(dy, 3)]
 res["connector_slot_opens_toward"] = {
-    (0, 1): "+Y", (0, -1): "-Y", (-1, 0): "-X", (1, 0): "+X"
+    (0, 1): "+Y",
+    (0, -1): "-Y",
+    (-1, 0): "-X",
+    (1, 0): "+X",
 }.get((round(dx), round(dy)), "diagonal")
 # the cable must leave the board: three rays along the cable direction (centre, +-2.25 mm = the cable edges) at mid thickness must
 # leave the board solid and stay outside for 30 mm. A ray that enters the sensor slot or hits other board material fails.
@@ -237,7 +255,9 @@ SIZE = {  # root spec: (w, d, h) at rot 0
 if "sizes" in spec:
     SIZE = {k: tuple(v) for k, v in spec["sizes"].items()}
 unsized = sorted(
-    r for r in rel if r not in SIZE and r not in ("U1", "J2") and not r.startswith("H")
+    r
+    for r in rel
+    if r not in SIZE and r not in ("U1", "J2") and not r.startswith("H")
 )
 res["unsized_parts"] = unsized
 parts = {}
@@ -248,9 +268,18 @@ for ref_, (w, d, h) in SIZE.items():
     if round(rot) % 180 == 90:
         w, d = d, w
     parts[ref_] = (x, y, w, d, h)
+
+
+def pbox(ref_):
+    # sensor-side parts stand on the board top (z 0); ball-side parts hang below the board bottom (z -thick)
+    x, ky, w, d, h = parts[ref_]
+    return box(x, -ky, -thick - h if ref_ in back else 0, w, d, h)
+
+
+res["ball_side_parts"] = sorted(back)
 bad = {}
 for ref_, (x, ky, w, d, h) in parts.items():
-    b = box(x, -ky, 0, w, d, h)
+    b = pbox(ref_)
     iv = {
         "sensor": inter(b, sensor),
         "lens": inter(b, lens),
@@ -260,19 +289,21 @@ for ref_, (x, ky, w, d, h) in parts.items():
         bad[ref_] = iv
 res["passive_box_interference"] = bad
 res["passive_min_gap_to_sensor_mm"] = round(
-    min(
-        gap(box(x, -ky, 0, w, d, h), sensor)
-        for (x, ky, w, d, h) in parts.values()
-    ),
-    3,
+    min(gap(pbox(r), sensor) for r in parts), 3
 )
 res["passive_min_gap_to_lens_mm"] = round(
-    min(
-        gap(box(x, -ky, 0, w, d, h), lens)
-        for (x, ky, w, d, h) in parts.values()
-    ),
-    3,
+    min(gap(pbox(r), lens) for r in parts), 3
 )
+if back:
+    res["ball_side_min_gap_to_sensor_mm"] = round(
+        min(gap(pbox(r), sensor) for r in back if r in parts), 3
+    )
+    res["ball_side_min_gap_to_lens_mm"] = round(
+        min(gap(pbox(r), lens) for r in back if r in parts), 3
+    )
+    res["ball_side_min_gap_to_connector_mm"] = round(
+        min(gap(pbox(r), conn) for r in back if r in parts), 3
+    )
 
 # --- FFC path: 4.5 wide x 0.3 thick, from inside the connector to 10 mm past the mouth, contact plane z 0.35..0.65.
 # Built in the cable frame (cable along +Y), then rotated to the world.
@@ -288,11 +319,7 @@ res["ffc_vs_sensor_mm3"] = round(inter(ffc, sensor), 6)
 res["ffc_vs_lens_mm3"] = round(inter(ffc, lens), 6)
 res["keepout_vs_board_mm3"] = round(inter(keepout, board), 6)
 res["keepout_vs_all_parts_mm3"] = round(
-    sum(
-        inter(keepout, box(x, -ky, 0, w, d, h))
-        for (x, ky, w, d, h) in parts.values()
-    ),
-    6,
+    sum(inter(keepout, pbox(r)) for r in parts), 6
 )
 res["mouth_xy_cad"] = [round(J[0] + dx * mouth, 3), round(J[1] + dy * mouth, 3)]
 
@@ -305,7 +332,9 @@ def lid(angle_deg):
     # closed: lid lies on top, from hinge toward the cable (+Y of the cable frame). Rotate about the X axis through the hinge, toward the rear.
     l = cq.Workplane().box(5.8, 3.8, 0.5, centered=(True, False, False))
     return at_cable(
-        l.rotate((0, 0, 0), (1, 0, 0), angle_deg).translate((0, hinge_y, hinge_z))
+        l.rotate((0, 0, 0), (1, 0, 0), angle_deg).translate(
+            (0, hinge_y, hinge_z)
+        )
     )
 
 
@@ -331,22 +360,28 @@ asm.add(board, name="board", color=cq.Color(0.1, 0.5, 0.2))
 asm.add(sensor, name="U1_sensor", color=cq.Color(0.2, 0.2, 0.2))
 asm.add(lens, name="LM18_lens", color=cq.Color(0.7, 0.8, 0.9, 0.6))
 asm.add(conn, name="J2_hirose", color=cq.Color(0.8, 0.7, 0.2))
-for ref_, (x, ky, w, d, h) in parts.items():
-    asm.add(box(x, -ky, 0, w, d, h), name=ref_ + "_box")
+for ref_ in parts:
+    asm.add(pbox(ref_), name=ref_ + "_box")
 asm.add(lid(90), name="actuator_open_90deg", color=cq.Color(1, 0, 0, 0.4))
 asm.add(ffc, name="ffc_path", color=cq.Color(1, 0.5, 0, 0.5))
 asm.save(args.assembly_out)
 
 # --- hard failures
-allowed = spec.get("keepout_vs_board_allowed_mm3", 1.57)  # v0.3: 0.2 mm board lip past the mouth, 5.1 x 0.2 x 1.53 = 1.56 mm3
+allowed = spec.get(
+    "keepout_vs_board_allowed_mm3", 1.57
+)  # v0.3: 0.2 mm board lip past the mouth, 5.1 x 0.2 x 1.53 = 1.56 mm3
 fail = [
     k
     for k, v in res.items()
     if k.endswith("_mm3")
     and k != "keepout_vs_board_mm3"
-    and (v is None or v != v or v > 0)
+    and (
+        v is None
+        or (isinstance(v, float) and math.isnan(v))
+        or (isinstance(v, (int, float)) and v > 0)
+    )
 ]
-if not res["keepout_vs_board_mm3"] <= allowed:
+if not res["keepout_vs_board_mm3"] <= allowed:  # a NaN also fails here
     fail.append("keepout_vs_board_mm3")
 if res["passive_box_interference"]:
     fail.append("passive_box_interference")
@@ -358,5 +393,9 @@ if res["unsized_parts"]:
     fail.append("unsized_parts")
 res["failures"] = fail
 print(json.dumps(res, indent=1))
-print("fit check:", "FAIL " + ", ".join(fail) if fail else "ok, no interference", file=sys.stderr)
+print(
+    "fit check:",
+    "FAIL " + ", ".join(fail) if fail else "ok, no interference",
+    file=sys.stderr,
+)
 sys.exit(1 if fail else 0)

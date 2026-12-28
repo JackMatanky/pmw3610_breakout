@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PMW3610 breakout: layout study</title>
+<style>
+  body { font: 15px/1.5 -apple-system, Helvetica, Arial, sans-serif; max-width: 980px; margin: 24px auto; padding: 0 16px; color: #1c1c1c; }
+  h1 { font-size: 26px; } h2 { margin-top: 38px; border-bottom: 2px solid #2f7d4f; padding-bottom: 4px; } h3 { margin-top: 26px; }
+  table { border-collapse: collapse; margin: 12px 0; width: 100%; } th, td { border: 1px solid #ccc; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #eef3ef; } td.n { text-align: right; white-space: nowrap; }
+  img { max-width: 100%; border: 1px solid #ddd; background: #fbfbfa; } .note { background: #fff8e1; border-left: 4px solid #e0a800; padding: 8px 12px; margin: 12px 0; }
+  .good { color: #14693a; } .bad { color: #a32020; } code { background: #f0f0ee; padding: 1px 4px; }
+  .card { margin: 22px 0 34px; }
+</style>
+</head>
+<body>
+<h1>PMW3610 breakout: layout study</h1>
+<p>Analysis only. No board is built. All areas are geometric estimates from part courtyards and datasheet rules. No router ran. Plans are drawn to scale (grid is 5 mm).</p>
+
+<h2>1. Method and sources</h2>
+<p>I started from the datasheets and the stock footprints only. I did not use any earlier board, result or routed file.</p>
+<ul>
+<li>PixArt PMW3610DM-SUDU datasheet: pinout (Fig 1), package (Fig 2), PCB cutout and spacing (Fig 5), reference circuit (Fig 6), limits (Tables 1 and 2).</li>
+<li>PixArt LM18-LSI lens datasheet: assembly distances and base plate.</li>
+<li>Stock footprint <code>PMW3610DM-SUDU.kicad_mod</code>: 16 through-hole pads, 1.10 mm ring, 0.70 mm drill.</li>
+<li>Hirose FH34(S) catalog: the FH34SRJ-8S body is 6.0 mm wide. Courtyard used here: 6.55 x 4.8 mm with pads.</li>
+<li>Courtyards for passives and the regulator come from the standard KiCad footprints: 0402 is 1.86 x 0.94, 0805 is 3.4 x 1.96, SOT-23-5 is 4.1 x 3.4.</li>
+</ul>
+<p><b>Metric.</b> "Net area" is the board copper-clad area, with the slot removed. "Envelope" is the bounding box. They differ a lot, and I show both.</p>
+<p><b>Cross-check.</b> The same method gives 222 mm&sup2; for layout A. An earlier, fully routed board of the same type measured 224 mm&sup2;. So the estimates agree within about 1 percent for that family.</p>
+
+<h2>2. What the datasheets fix</h2>
+<img src="foundation.svg" alt="Pin and slot geometry">
+<table>
+<tr><th>Fact</th><th>Value</th><th>Consequence for layout</th></tr>
+<tr><td>Pin rows</td><td>16 through-hole pins. Two rows, 10.70 mm apart. Pitch 1.78 mm. Rows offset by 0.89 mm.</td><td>The two rows are the only fixed point. Everything else can move.</td></tr>
+<tr><td>Slot</td><td>16.96 x 8.60 mm, 1.05 mm inside each pin row (Fig 5)</td><td>The slot area never counts. The board keeps only 0.5 mm of material between a pad ring and the slot.</td></tr>
+<tr><td>Minimum board around the pins</td><td>Pad ring 0.55 mm radius + 0.30 mm copper to edge = 0.85 mm</td><td>Closed frame floor is 84 mm&sup2;. Two separate rails floor at 54 mm&sup2;.</td></tr>
+<tr><td>Package body</td><td>16.2 x 10.9 mm, 4.05 mm tall</td><td>No top-side part fits between the pin rows. Top-side parts must sit outside the body.</td></tr>
+<tr><td>Pins 1 to 8 (top row)</td><td>+VCSEL, SDIO, SCLK, NC, NCS, VDDIO, NRESET, MOTION</td><td>Seven of eight pins go to the host. This is the interface row.</td></tr>
+<tr><td>Pins 9 to 16 (bottom row)</td><td>VCP, PASS_T, GND, CP, CN, VDD, XYLASER, -VCSEL</td><td>All charge pump, VCSEL and VDD parts live here. This is the power row.</td></tr>
+<tr><td>Capacitors (Fig 6)</td><td>C10 10 &micro;F, C11 10 nF (VCP). C12 10 nF (VCSEL). C13 100 nF (CP-CN). C16 100 nF, C17 3.3 &micro;F (VDD). X7R, 6.3 to 16 V.</td><td>Six parts. All near the bottom row. Traces to CP, CN, VCP must be under 5 mm and over 20 mil wide.</td></tr>
+<tr><td>Cross-row nets</td><td>+VCSEL (pin 1) joins PASS_T (pin 10). GND. VDD or VIN.</td><td>Any layout needs at least 3 conductors between the two rows.</td></tr>
+<tr><td>Supply limits</td><td>VDD 1.7 to 2.1 V. VDDIO 1.7 to 3.3 V. Rise time at least 1 ms. Noise 150 mV p-p. SCLK 2 MHz. Pin ESD 2 kV.</td><td>A host-supplied 1.8 V rail must ramp slowly and stay quiet.</td></tr>
+<tr><td>Optics</td><td>Lens reference plane to surface 2.2 to 2.6 mm. The lens housing touches the pin reference plane through the slot.</td><td>The lens and housing fill the slot. The datasheet gives no board mounting holes and no ball-side height limit.</td></tr>
+</table>
+<img src="stack.svg" alt="Stack section">
+
+<h2>3. The design space</h2>
+<p>I treat each choice as an axis. The full set has more than 200 combinations. Most are dominated. The table lists every axis and what I did with it.</p>
+<table>
+<tr><th>Axis</th><th>Options</th><th>Result</th></tr>
+<tr><td>Board topology</td><td>Closed frame. U board (slot open at one end). Two rails joined by a spine. Two separate rails with a bridge. No pod board (sensor soldered to the host).</td><td>All five analysed. Frame is the baseline.</td></tr>
+<tr><td>Where the support parts go</td><td>Strips above and below. One end cap. Two end caps. A spine. Behind the pin rows (ball side).</td><td>Strips, end cap and spine drawn. The ball side under the pin rows is not usable, because the through-hole pins and rings fill it.</td></tr>
+<tr><td>Host connection</td><td>FH34SRJ-8S (6 positions saves 1 mm, loses one signal). Finer pitch FFC. Solder pads. Castellations. Pin header.</td><td>FH34 and solder pads drawn. Other families are bigger or need a new cable.</td></tr>
+<tr><td>Cable exit</td><td>Along the long axis. Along the short axis. Perpendicular to the board.</td><td>Long axis in C gives the smallest envelope. In B the end cap makes the board longer. Short axis in A and D makes it taller.</td></tr>
+<tr><td>Component sides</td><td>Top only. Both sides.</td><td>Both sides help only where one strip is lower than the part stack.</td></tr>
+<tr><td>Power</td><td>On-board 1.8 V regulator. Host supplies 1.8 V.</td><td>Both drawn.</td></tr>
+<tr><td>Passive size</td><td>0402 (hand-solderable). 0201 (not hand-solderable).</td><td>0201 rejected: it fails the hand-solder rule.</td></tr>
+<tr><td>Layer count</td><td>2 layers. 4 layers.</td><td>No area effect: the parts set the area, not the traces. 4 layers only eases routing.</td></tr>
+<tr><td>Mounting</td><td>Two M2 holes. Clamp or snap on the housing. Pins and lens only.</td><td>Datasheets are silent. This decides whether separate rails are safe (see section 7).</td></tr>
+</table>
+
+<h2>4. The structural result</h2>
+<ul>
+<li><b>The pin ring is a floor, not a lever.</b> The closed frame needs 84 mm&sup2;. A layout cannot go below it unless the board is split.</li>
+<li><b>Splitting the ring is the largest geometric gain.</b> Two rails need only 54 mm&sup2;. The end webs and the board under the pin rows then go away.</li>
+<li><b>The support parts set the rest.</b> J, the regulator and six capacitors cover about 70 mm&sup2; of courtyard. With spacing they need about 100 mm&sup2;.</li>
+<li><b>One part drives each strip.</b> The top strip height is the 4.8 mm connector. The bottom strip height is the 2.0 mm bulk capacitor.</li>
+<li><b>Net area and envelope move apart.</b> Rails save copper but the slot still sits inside the envelope. The envelope stays near 330 to 405 mm&sup2; for every layout.</li>
+</ul>
+
+<h2>5. Candidate layouts</h2>
+<table>
+<tr><th>Id</th><th>Layout</th><th>Net area (mm&sup2;)</th><th>vs A</th><th>Envelope (mm&sup2;)</th></tr>
+<tr><td>A</td><td>Closed frame, strips above and below</td><td class="n">222</td><td class="n">0%</td><td class="n">400</td></tr>
+<tr><td>B</td><td>Closed frame, end cap on the right</td><td class="n">203</td><td class="n">-8%</td><td class="n">406</td></tr>
+<tr><td>C</td><td>U board, open slot end, spine on the left</td><td class="n">196</td><td class="n">-11%</td><td class="n">330</td></tr>
+<tr><td>D</td><td>Two rails, 3-wire bridge</td><td class="n">199</td><td class="n">-10%</td><td class="n">404</td></tr>
+<tr><td>D2</td><td>Two rails, solder pads instead of J, U2 kept</td><td class="n">181</td><td class="n">-18%</td><td class="n">380</td></tr>
+<tr><td>E+</td><td>Two rails, stacked, solder pads, U2 behind the pads</td><td class="n">162</td><td class="n">-27%</td><td class="n">364</td></tr>
+<tr><td>E</td><td>Two rails, stacked, solder pads, host supplies 1.8 V</td><td class="n">150</td><td class="n">-33%</td><td class="n">350</td></tr>
+<tr><td></td><td>Floor: closed frame, no parts</td><td class="n">84</td><td></td><td class="n">230</td></tr>
+<tr><td></td><td>Floor: two rails, no parts</td><td class="n">54</td><td></td><td></td></tr>
+</table>
+<p>Legend: yellow is a front part. Dashed blue-grey is a back part. Orange is a connector or solder pad. Dashed blue outline is the sensor body keep-out. Brown arrow is the cable exit. Pink dotted line is the bridge between rails.</p>
+
+<div class="card"><h3>A. Closed frame, strips above and below</h3><img src="layout-A.svg" alt="A">
+<p>The conventional layout. The connector and regulator fill the top strip. The six sensor capacitors fill the bottom strip. Routing is the easiest of all. Area is the largest.</p></div>
+
+<div class="card"><h3>B. Closed frame, end cap on the right</h3><img src="layout-B.svg" alt="B">
+<p>J stands on its side and the cable leaves along the long axis. The regulator and its caps sit behind J. The top strip disappears. The cap must hold 3 cross-row nets and 7 signals, so routing is tight in the cap.</p></div>
+
+<div class="card"><h3>C. U board, open slot end, spine on the left</h3><img src="layout-C.svg" alt="C">
+<p>The right end web goes, so the envelope is the smallest of all (330 mm&sup2;). The spine joins both pin rows and carries the connector. Both M2 holes sit on the spine, so the board is held on one side only. The slot end is open, so the lens end is free.</p></div>
+
+<div class="card"><h3>D. Two rails, 3-wire bridge</h3><img src="layout-D.svg" alt="D">
+<p>The interface row and the power row become two boards. Three conductors cross: GND, VDD, +VCSEL/PASS_T. The gain over A is small because the strips keep their size. The rails only pay off when the strips shrink too.</p></div>
+
+<div class="card"><h3>D2. Two rails, solder pads instead of J, U2 kept</h3><img src="layout-D2.svg" alt="D2">
+<p>Eight pads replace the 6.55 x 4.8 mm connector. The regulator stays on the front. Its small parts sit behind the pads.</p></div>
+
+<div class="card"><h3>E+. Two rails, stacked, U2 behind the pads</h3><img src="layout-Ep.svg" alt="E+">
+<p>The regulator moves behind the pads. The top rail only needs to cover pins 1 to 8, so it shortens to 14 mm. The bottom caps stack on both sides.</p></div>
+
+<div class="card"><h3>E. Two rails, stacked, host supplies 1.8 V</h3><img src="layout-E.svg" alt="E">
+<p>The lowest net area I found. No connector and no regulator on the pod. The host must provide a quiet 1.8 V rail with a rise time of at least 1 ms.</p></div>
+
+<h2>6. What each lever is worth</h2>
+<table>
+<tr><th>Step</th><th>Change</th><th>Area saved</th><th>Total</th></tr>
+<tr><td>A</td><td>Baseline</td><td></td><td class="n">222</td></tr>
+<tr><td>A to D</td><td>Split the ring into two rails. Drop end webs and strip tails.</td><td class="n">22</td><td class="n">199</td></tr>
+<tr><td>D to D2</td><td>Solder pads replace the 6.55 x 4.8 mm connector.</td><td class="n">18</td><td class="n">181</td></tr>
+<tr><td>D2 to E+</td><td>Stack the small parts behind the pads. Shorten both rails to the pin span.</td><td class="n">19</td><td class="n">162</td></tr>
+<tr><td>E+ to E</td><td>Host supplies 1.8 V. The regulator and two caps go.</td><td class="n">12</td><td class="n">150</td></tr>
+</table>
+<p>Other levers, not drawn. Each figure is a rough estimate.</p>
+<table>
+<tr><th>Lever</th><th>Effect</th></tr>
+<tr><td>6-position connector</td><td>About 5 mm&sup2; less. Loses one signal (NRESET is the only candidate).</td></tr>
+<tr><td>ESD array on the host lines</td><td>About 6 mm&sup2; more. The datasheet gives 2 kV on all pins.</td></tr>
+<tr><td>Drop the reset pull-up</td><td>About 2 mm&sup2; less. The datasheet does not say if NRESET may float.</td></tr>
+<tr><td>U board with solder pads (C + D2 ideas)</td><td>Not computed. Likely 160 to 175 mm&sup2; with a smaller envelope.</td></tr>
+<tr><td>Rigid-flex</td><td>Removes the bridge wires. Costs far more.</td></tr>
+<tr><td>No pod board (sensor on the host board)</td><td>Pod area is 0. The host board carries the slot, the pins and the parts.</td></tr>
+</table>
+
+<h2>7. Risks and unknowns</h2>
+<table>
+<tr><th>Topic</th><th>Risk</th><th>Affects</th></tr>
+<tr><td>Mounting</td><td>The datasheets give no PCB mounting scheme. Separate rails rely on the sensor body and the lens housing to hold them in line. Each rail may need its own M2 hole.</td><td>D, D2, E+, E</td></tr>
+<tr><td>Ball-side envelope</td><td>The housing and base plate height under the PCB is not in the datasheets. Back-side parts (1.0 to 1.5 mm) need clearance.</td><td>B, C, E+, E</td></tr>
+<tr><td>Bridge</td><td>Three wires or a flex tail between the rails. Extra assembly step. It must clear the lens end.</td><td>D, D2, E+, E</td></tr>
+<tr><td>Direct-solder cable</td><td>Soldering a flat cable to pads is a poor rework path. Wires or castellations are safer.</td><td>D2, E+, E</td></tr>
+<tr><td>Host 1.8 V</td><td>Noise limit 150 mV p-p and a rise time of at least 1 ms. The host must meet both.</td><td>E</td></tr>
+<tr><td>Routing</td><td>Top-row traces run 10 mm or more to the connector. CP, CN and VCP traces stay under 5 mm and over 0.5 mm wide. Strip height decides the room.</td><td>All</td></tr>
+<tr><td>Hand solder</td><td>16 through-hole pins are easy. 0402 parts need 0.5 mm spacing. Slot corners need a router radius at the fab.</td><td>All</td></tr>
+<tr><td>Net area is not envelope</td><td>Rails cut copper but not the box around the slot. If the housing cares about XY size, only C and E give a smaller box.</td><td>D, D2</td></tr>
+</table>
+
+<h2>8. Suggestions for review</h2>
+<ol>
+<li><b>If the host connector must stay:</b> look at B and C. Both keep J, and C also has the smallest envelope.</li>
+<li><b>If solder pads are acceptable:</b> look at E+. It is 27 percent smaller than A and keeps an on-board regulator.</li>
+<li><b>If the host can supply a clean 1.8 V:</b> look at E. It is the smallest, at 150 mm&sup2;.</li>
+<li><b>Prove the mounting first.</b> The rail layouts depend on it. The cheapest test is to ask how the housing holds the PCB.</li>
+<li><b>Try one layout next:</b> D2 or E+, with a U-board spine (C style) as the second option.</li>
+</ol>
+<h3>Decisions I need</h3>
+<ol>
+<li>How does the housing hold the PCB? How many M2 holes? Where?</li>
+<li>What height is free under the PCB on the ball side?</li>
+<li>May the host link be solder pads or wires, instead of the FH34 connector?</li>
+<li>May the pod take 1.8 V from the host?</li>
+<li>Are two separate rails with a bridge acceptable?</li>
+<li>Which metric rules: net area or envelope?</li>
+</ol>
+<p class="note">Generator script: <code>/tmp/layout-study-src/gen.py</code> (outside the repo). All numbers are in <code>areas.json</code> and <code>layouts.json</code> next to this file.</p>
+</body>
+</html>
