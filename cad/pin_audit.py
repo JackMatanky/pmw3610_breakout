@@ -1,8 +1,8 @@
 """Check the 16 PMW3610DM-SUDU pads in the exported netlist against the PixArt datasheet.
 
-Usage: kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o /tmp/breakout.net
+Usage: kicad-cli sch export netlist BOARD/pmw3610.kicad_sch --format kicadsexpr -o /tmp/breakout.net
        python3 -I cad/pin_audit.py /tmp/breakout.net > cad/pin-audit.txt
-       python3 -I cad/pin_audit.py NETLIST variants/NAME/spec.json   (variant)
+       python3 -I cad/pin_audit.py NETLIST BOARD/spec.json   (BOARD = pmw3610 or pmw3610-s)
 
 The pad rules are the datasheet and apply to every variant. A variant spec (JSON) adds one check: every part in "esd_refs" must be in the
 netlist, and each of its pins must sit on a cable line (a net with a J2 signal pin), on GND or VIN, or be left open (an unconnected net). The cable lines are J2 pins 2 to 8.
@@ -18,6 +18,7 @@ Datasheet: lib/pmw3610/PMW3610DM-SUDU_datasheet.pdf
 import json
 import re
 import sys
+from typing import cast
 
 U = "U1"  # the sensor
 # pad: (name, datasheet page, connections that must hold)
@@ -62,15 +63,21 @@ def farads(v):
 
 
 def parse(path):
-    s = open(path).read()
+    try:
+        with open(path) as f:
+            s = f.read()
+    except OSError as e:
+        sys.exit(f"cannot read netlist {path}: {e}")
     values = dict(
         re.findall(r'\(comp\s*\(ref "([^"]+)"\)\s*\(value "([^"]*)"\)', s)
     )
     s = s[s.index("(nets") :]
     nets = {}
     for blk in re.split(r"\n\t\t\(net\n", s)[1:]:
-        name = re.search(r'\(name "([^"]*)"\)', blk).group(1)
-        nets[name] = {
+        m = re.search(r'\(name "([^"]*)"\)', blk)
+        if not m:
+            continue
+        nets[m.group(1)] = {
             f"{r}.{p}"
             for r, p in re.findall(
                 r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', blk
@@ -82,9 +89,9 @@ def parse(path):
 def has_cap(values, nets, net, value, other="GND"):
     want = farads(value)
     for ref in {p.split(".")[0] for p in nets[net]}:
-        if ref.startswith("C") and farads(values.get(ref, "")) == want:
-            if any(p.startswith(ref + ".") for p in nets[other]):
-                return ref
+        near = ref.startswith("C") and farads(values.get(ref, "")) == want
+        if near and any(p.startswith(ref + ".") for p in nets[other]):
+            return ref
     return None
 
 
@@ -101,16 +108,16 @@ def main(path, spec):
             members = nets[net]
             if "net" in rule and net != rule["net"]:
                 errs.append(f"net is {net}, want {rule['net']}")
-            for p in rule.get("pins", []):
+            for p in cast(list, rule.get("pins") or []):
                 if p not in members:
                     errs.append(f"{p} not on net")
-            for t in rule.get("tie", []):
+            for t in cast(list, rule.get("tie") or []):
                 if f"{U}.{t}" not in members:
                     errs.append(f"pad {t} not tied")
             if rule.get("alone") and len(members) != 1:
                 errs.append(f"net shares {sorted(members - {f'{U}.{pad}'})}")
             found = []
-            for c in rule.get("caps", []):
+            for c in cast(list, rule.get("caps") or []):
                 ref = has_cap(values, nets, net, c)
                 if ref:
                     found.append(f"{ref}={c}")
@@ -156,6 +163,11 @@ def main(path, spec):
     return 1 if bad else 0
 
 
-sys.exit(
-    main(sys.argv[1], json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {})
-)
+spec = {}
+if len(sys.argv) > 2:
+    try:
+        with open(sys.argv[2]) as f:
+            spec = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"cannot read spec {sys.argv[2]}: {e}")
+sys.exit(main(sys.argv[1], spec))

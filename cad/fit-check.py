@@ -1,9 +1,9 @@
 """3D fit check. Writes the results as JSON to stdout.
 
 Run from the repo root:
-  kicad-cli pcb export step pmw3610_breakout.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step
+  kicad-cli pcb export step BOARD/pmw3610.kicad_pcb --board-only --no-dnp -o cad/fit/breakout-board.step
   uv run --offline --no-project --python 3.12 --with cadquery==2.8.0 python -I cad/fit-check.py > cad/fit/fit-result.json
-  ... python -I cad/fit-check.py --pcb P.kicad_pcb --board-step P.step --spec variants/NAME/spec.json --assembly-out A.step
+  ... python -I cad/fit-check.py --pcb P.kicad_pcb --board-step P.step --spec BOARD/spec.json --assembly-out A.step
 
 With no arguments it checks the root board with the part boxes below (the root spec). A variant spec (JSON, key "fit") gives "sizes"
 (w, d, h boxes at rotation 0 for every placed part except U1, J2 and mounting holes) and "keepout_vs_board_allowed_mm3".

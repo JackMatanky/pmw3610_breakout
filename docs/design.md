@@ -374,7 +374,7 @@ The badjeff PMW3610 board is 15.5 x 30 mm (465 mm2 box). It has a different circ
 
 The study ran on both variants. A trial is a copy of the variant board with a new placement and outline, routed again with Freerouting 2.6.0 (GND routed as a net, then poured), and measured with the same scripts as the baseline: `cad/net_area.py` (outline minus the slot), `mise run drc` (with the layout rules below), the netlist diff and `cad/fit-check.py`. The trial scripts are not in the repo, and the trial copies are deleted. The root board (v0.3) is not changed by the study: the Layout table above and the placement text below describe v0.3.
 
-**Layout rules** (in `variants/<name>/<name>.kicad_dru`, both variants):
+**Layout rules** (in the `.kicad_dru` of each board):
 
 | Rule | Value | Type |
 |---|---|---|
@@ -547,9 +547,9 @@ Run `cad/fit-check.py` as shown in the README. The script reads every part posit
 
 ## Variant choice
 
-**Status: pending.** The user has not chosen yet. Both variants stay in `variants/`, the root board is still v0.3, and no `v0.4` tag exists. To choose, copy the files of the winning variant over the root project (`pmw3610_breakout.*`, the library tables and `.kicad_dru`), rename the project, delete the other variant, and tag `v0.4`. The git history keeps the one that is deleted.
+**Status: decided.** The user chose `reduced`. The board is now `pmw3610-s/`, the root board is still v0.3, and no `v0.4` tag exists. `ref-values` and the trial boards are deleted. The git history keeps them. The diagonal layout of `pmw3610-s` also carries the compact edge trims of the former `s7` trial.
 
-Both variants were checked and exported before this table was written (2026-12-24). The numbers come from the scripts and from `fab/<variant>/bom.csv`.
+Both variants were checked and exported before this table was written (2026-12-24). The numbers come from the scripts and from the variant BOMs, now in git history.
 
 | | v0.3 (root, unchanged) | `reduced` | `ref-values` |
 |---|---|---|---|
@@ -579,6 +579,6 @@ Open points that apply to either choice: U1 has no stocked source (`sourcing.md`
 - nCS has no pull-up. A host that leaves the pin floating at boot is a risk. See "Input lines".
 - Applies to v0.3 only: the board had CN, CP and VCP tracks 0.20 mm wide and VCP to C6 at 5.16 mm. The variants use 0.508 mm tracks (lengths 1.68, 1.56 and 3.83 mm), which meets the layout note (wider than 20 mil, 0.508 mm; see the layout table).
 - The host connector orientation is not fixed. Check the cable pin mapping when you place the host connector. See `interface.md`.
-- The stock numbers in `fab/bom.csv` (v0.3) are from 2026-12-23. Those in `fab/reduced/bom.csv` and `fab/ref-values/bom.csv` are from 2026-12-24. C1 was out of stock and is now the TDK C2012X7R1C335KT000N (3.3 uF X7R, 16 V). U1 had no stock at JLCPCB and no alternative part.
+- The stock numbers in `pmw3610/production/bom.csv` (v0.3) are from 2026-12-23. Those in the small-board `pmw3610-s/production/bom.csv` are from 2026-12-24. C1 was out of stock and is now the TDK C2012X7R1C335KT000N (3.3 uF X7R, 16 V). U1 had no stock at JLCPCB and no alternative part.
 - The saved PCB file does not store the ground pour as filled. Run DRC with `--refill-zones` and export Gerbers with `--check-zones`.
 - Check the annular ring of the 1.10 mm pad on a 0.70 mm drill (0.20 mm) against the rules of your fabricator.

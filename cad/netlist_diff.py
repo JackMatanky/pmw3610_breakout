@@ -1,9 +1,9 @@
 """Diff the breakout netlist against the SideraKB reference (cad/sidera-netlist.txt) and check
 that every difference is on the allowed list. Exit code 1 if anything is unlisted.
 
-Usage: kicad-cli sch export netlist pmw3610_breakout.kicad_sch --format kicadsexpr -o /tmp/breakout.net
+Usage: kicad-cli sch export netlist BOARD/pmw3610.kicad_sch --format kicadsexpr -o /tmp/breakout.net
        python3 -I cad/netlist_diff.py /tmp/breakout.net cad/sidera-netlist.txt > cad/netlist-diff.txt
-       python3 -I cad/netlist_diff.py NETLIST cad/sidera-netlist.txt variants/NAME/spec.json   (variant)
+       python3 -I cad/netlist_diff.py NETLIST cad/sidera-netlist.txt BOARD/spec.json   (BOARD = pmw3610 or pmw3610-s)
 
 The root board has no spec and the lists below are its spec. A variant spec (JSON) adds to them: "removed_parts" (reference parts the
 variant may drop), "added_parts" (parts only in the variant, such as ESD arrays; their pins are listed) and "parts" (expected value
@@ -19,6 +19,7 @@ Nets are compared by their member pins (REF.PIN), because auto-generated net nam
 import json
 import re
 import sys
+from pathlib import Path
 
 REMOVED_PARTS = {
     "C10",
@@ -39,12 +40,18 @@ ALLOWED_NEW_ON_NET = {"GND": ADDED_PINS}
 
 
 def parse_breakout(path):
-    s = open(path).read()
+    try:
+        with open(path) as f:
+            s = f.read()
+    except OSError as e:
+        sys.exit(f"cannot read netlist {path}: {e}")
     s = s[s.index("(nets") :]
     nets = {}
     for blk in re.split(r"\n\t\t\(net\n", s)[1:]:
-        name = re.search(r'\(name "([^"]*)"\)', blk).group(1)
-        nets[name] = frozenset(
+        m = re.search(r'\(name "([^"]*)"\)', blk)
+        if not m:
+            continue
+        nets[m.group(1)] = frozenset(
             f"{r}.{p}"
             for r, p in re.findall(
                 r'\(ref "([^"]+)"\)\s*\(pin "([^"]+)"\)', blk
@@ -55,13 +62,12 @@ def parse_breakout(path):
 
 def parse_ref(path):
     nets = {}
-    for line in open(path):
-        if (
-            line.startswith("#")
-            or "|" not in line
-            or line.startswith('"')
-            or line.startswith("Reference")
-        ):
+    try:
+        lines = Path(path).read_text().splitlines()
+    except OSError as e:
+        sys.exit(f"cannot read reference netlist {path}: {e}")
+    for line in lines:
+        if line.startswith(("#", '"', "Reference")) or "|" not in line:
             continue
         name, rest = [x.strip() for x in line.split("|", 1)]
         if rest:
@@ -72,7 +78,11 @@ def parse_ref(path):
 
 
 def parse_comps(path):
-    s = open(path).read()
+    try:
+        with open(path) as f:
+            s = f.read()
+    except OSError as e:
+        sys.exit(f"cannot read netlist {path}: {e}")
     return {
         r: (v, f)
         for r, v, f in re.findall(
@@ -81,7 +91,13 @@ def parse_comps(path):
     }
 
 
-spec = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else None
+spec = None
+if len(sys.argv) > 3:
+    try:
+        with open(sys.argv[3]) as f:
+            spec = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        sys.exit(f"cannot read spec {sys.argv[3]}: {e}")
 if spec:
     REMOVED_PARTS = REMOVED_PARTS | set(spec.get("removed_parts", []))
 ADDED_PARTS = set(spec.get("added_parts", [])) if spec else set()
@@ -150,7 +166,7 @@ for n, pins in sorted(ref.items()):
     if not c:
         print(f"{n}: removed")
         continue
-    pn = sorted(ref_to_breakout[n])[0]
+    pn = min(ref_to_breakout[n])
     state = "same pins" if pins == breakout[pn] else "changed"
     print(
         f"{n} -> {pn}: {state}; lost {sorted(pins - breakout[pn])}, gained {sorted(breakout[pn] - pins)}"

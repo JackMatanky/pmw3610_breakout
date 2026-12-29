@@ -91,9 +91,8 @@ def drills(path):
 
 # Expected read-back per file prefix (docs/assembly.md): (outline w, h, plated 0.3 mm vias)
 EXPECT = {
-    "pmw3610_breakout": (18.75, 20.78, 9),
-    "reduced": (20.55, 19.53, 12),
-    "ref-values": (21.20, 19.53, 20),
+    "pmw3610": (18.75, 20.78, 9),
+    "pmw3610-s": (18.62, 19.55, 13),
 }
 
 

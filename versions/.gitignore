@@ -1,6 +1,0 @@
-# Router and DRC intermediates. Keep boards, scripts and notes.
-*.dsn
-*.ses
-*.drc.json
-*.svg
-erc.json
